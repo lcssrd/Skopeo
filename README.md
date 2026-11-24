@@ -11,8 +11,9 @@ Simulateur de scope pour la formation en soins. Deux tablettes (ou téléphones)
   l'appareil). L'apprenant peut débrancher les capteurs (On/Off) et lancer une mesure de pression
   (PNI) : bruit de brassard pendant le gonflage, carillon quand la valeur s'affiche.
 
-Les sons du brassard et des alarmes viennent du moniteur Dinamap d'Aerosgnu
-(`public/audio/`), le carillon de fin de mesure est synthétisé. Les polices sont celles d'Eidos :
+Le bruit du brassard vient du moniteur Dinamap d'Aerosgnu (`public/audio/`). Les alarmes
+(salves de notes douces, plus rapides pour une alarme critique) et le carillon de fin de mesure
+sont synthétisés (`public/js/lib/sounds.js`). Les polices sont celles d'Eidos :
 Parkinsans pour les titres, Inter pour le texte (`public/fonts/`).
 
 Les deux écrans sont reliés par un **code de synchronisation à 4 chiffres**.

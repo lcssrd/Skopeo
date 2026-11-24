@@ -10,7 +10,7 @@ import {
   sanitizeAlarmLimits,
 } from './shared/vitals.js';
 import { openChannel } from './lib/channel.js';
-import { playChime, unlockAudio } from './lib/sounds.js';
+import { playChime, startAlarm, stopAlarm, unlockAudio } from './lib/sounds.js';
 import { storage } from './lib/storage.js';
 import { SweepTrace, runMonitor } from './lib/trace.js';
 import { LiveSignal, staticSignal } from './lib/waveforms.js';
@@ -49,7 +49,6 @@ const el = {
   alarm: byId('alarm'),
   alarmText: byId('alarm-text'),
   alarmMuted: byId('alarm-muted'),
-  alarmSound: byId('alarm-sound'),
   muteBtn: byId('mute-btn'),
   settingsBtn: byId('settings-btn'),
   drawer: byId('alarm-settings'),
@@ -89,7 +88,6 @@ let vitals = { ...DEFAULT_VITALS };
 let ecgOn = true;
 let spOn = true;
 let muted = false;
-let soundBlocked = false;
 let limits = storage.getAlarmLimits();
 const pni = { running: false, cuff: 0, last: null, timer: 0, hold: 0 };
 let link = 'connecting';
@@ -210,7 +208,7 @@ function renderAlarms() {
   const active = alarms.text !== '';
   el.alarmMuted.hidden = !muted;
   el.muteBtn.toggleAttribute('data-ringing', active && !muted);
-  updateAlarmSound(active);
+  updateAlarmSound(active, alarms.critical);
 }
 
 function setAlarm(node, level) {
@@ -263,34 +261,13 @@ el.spSwitch.addEventListener('click', () => {
 });
 
 // ——— Son des alarmes et bouton Silence ———
-function updateAlarmSound(active) {
-  const sound = el.alarmSound;
-  if (active && !muted) {
-    if (sound.paused) {
-      sound
-        .play()
-        .then(() => {
-          soundBlocked = false;
-        })
-        .catch(() => {
-          // Le navigateur attend un premier geste sur la page : on réessaiera au prochain toucher.
-          soundBlocked = true;
-        });
-    }
-  } else if (!sound.paused || sound.currentTime > 0) {
-    sound.pause();
-    sound.currentTime = 0;
-  }
+function updateAlarmSound(active, critical) {
+  if (active && !muted) startAlarm(critical ? 'critical' : 'warning');
+  else stopAlarm();
 }
 
-document.addEventListener(
-  'pointerdown',
-  () => {
-    unlockAudio();
-    if (soundBlocked) renderAlarms();
-  },
-  { capture: true },
-);
+// Le navigateur n'autorise le son qu'après un premier geste : chaque toucher le déverrouille.
+document.addEventListener('pointerdown', () => unlockAudio(), { capture: true });
 
 el.muteBtn.addEventListener('click', () => {
   muted = !muted;
