@@ -1,0 +1,20 @@
+{
+  "name": "Skopéo — Simulateur de monitorage",
+  "short_name": "Skopéo",
+  "description": "Le Pilote règle les constantes affichées en direct sur le Scope.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#485bff",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

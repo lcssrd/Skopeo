@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light" />
+    <title>Pilote — Skopéo</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+      rel="preload"
+      href="/fonts/inter-v20-latin-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script src="/js/page-transition.js"></script>
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/pilote.css" />
+    <script type="module" src="/js/pilote.js"></script>
+  </head>
+  <body>
+    <noscript><p class="noscript">Le simulateur a besoin de JavaScript pour fonctionner.</p></noscript>
+    <main class="page-light pilot">
+      <div class="pilot-inner">
+        <header class="topbar">
+          <div class="topbar__start">
+            <a href="/" class="back-btn" aria-label="Retour à l'accueil">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+            </a>
+            <h1 class="page-title">Pilote</h1>
+          </div>
+          <div class="topbar__end">
+            <div class="pill">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#485bff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"></path><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"></path></svg>
+              <span class="pill__label">Code</span>
+              <span class="pill__code" id="code">––––</span>
+            </div>
+            <div class="pill" role="status" aria-live="polite">
+              <span class="status-dot" id="status-dot" data-state="wait"></span>
+              <span class="pill__text" id="status-text">Connexion…</span>
+            </div>
+            <button type="button" class="back-btn fullscreen-btn" aria-pressed="false" aria-label="Plein écran" title="Plein écran" hidden>
+              <svg class="icon-expand" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg>
+              <svg class="icon-collapse" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4"></path><path d="M15 4v5h5"></path><path d="M9 20v-5H4"></path><path d="M15 20v-5h5"></path></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="panels">
+          <section class="panel panel--heart" aria-labelledby="title-fc">
+            <div class="panel__head panel__head--split">
+              <div class="panel__head-main">
+                <span class="panel__dot panel__dot--fc"></span>
+                <h2 class="panel__title" id="title-fc">Rythme cardiaque</h2>
+              </div>
+              <button type="button" class="soft-switch" id="smooth-switch" role="switch" aria-checked="false" aria-describedby="smooth-hint">
+                <span class="soft-switch__track" aria-hidden="true"><span class="soft-switch__knob"></span></span>
+                <span class="soft-switch__text">
+                  <span class="soft-switch__label">Transition douce</span>
+                  <span class="soft-switch__hint" id="smooth-hint">Changement progressif du rythme</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="monitor-preview" aria-hidden="true">
+              <div class="monitor-preview__label">
+                <span class="monitor-preview__lead">II</span>
+                <span class="monitor-preview__rhythm" id="preview-rhythm">Rythme sinusal</span>
+              </div>
+              <div class="monitor-preview__fc">
+                <span class="monitor-preview__fc-label">FC</span>
+                <span class="monitor-preview__fc-value" id="preview-fc">78</span>
+                <span class="monitor-preview__fc-target" id="preview-target" hidden></span>
+              </div>
+              <canvas id="preview-trace"></canvas>
+            </div>
+
+            <div class="rhythms" role="group" aria-label="Trouble du rythme">
+              <button type="button" class="chip" data-rhythm="Sinusal" aria-pressed="true">
+                <svg aria-hidden="true" viewBox="0 0 300 100" preserveAspectRatio="none"><path fill="none" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+                <span class="chip__label">Sinusal</span>
+              </button>
+              <button type="button" class="chip" data-rhythm="Bradycardie" aria-pressed="false">
+                <svg aria-hidden="true" viewBox="0 0 300 100" preserveAspectRatio="none"><path fill="none" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+                <span class="chip__label">Bradycardie</span>
+              </button>
+              <button type="button" class="chip" data-rhythm="Tachycardie" aria-pressed="false">
+                <svg aria-hidden="true" viewBox="0 0 300 100" preserveAspectRatio="none"><path fill="none" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+                <span class="chip__label">Tachycardie</span>
+              </button>
+              <button type="button" class="chip" data-rhythm="FA" aria-pressed="false" aria-label="FA, fibrillation atriale">
+                <svg aria-hidden="true" viewBox="0 0 300 100" preserveAspectRatio="none"><path fill="none" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+                <span class="chip__label">FA</span>
+              </button>
+              <button type="button" class="chip" data-rhythm="TV" aria-pressed="false" aria-label="TV, tachycardie ventriculaire">
+                <svg aria-hidden="true" viewBox="0 0 300 100" preserveAspectRatio="none"><path fill="none" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+                <span class="chip__label">TV</span>
+              </button>
+            </div>
+
+            <div class="reading">
+              <div class="reading__row">
+                <div class="reading__main">
+                  <div class="reading__caption" id="caption-fc">Fréquence ventriculaire</div>
+                  <div class="reading__value">
+                    <output class="big-number big-number--fc" id="fc-value" for="fc-range">78</output>
+                    <span class="unit">bpm</span>
+                  </div>
+                </div>
+                <div class="steppers">
+                  <button type="button" class="step" data-step="fc" data-dir="-1" aria-label="Diminuer la fréquence">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+                  </button>
+                  <button type="button" class="step" data-step="fc" data-dir="1" aria-label="Augmenter la fréquence">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <input type="range" class="range" id="fc-range" min="20" max="250" step="1" value="78" aria-label="Fréquence ventriculaire, en battements par minute" />
+            </div>
+          </section>
+
+          <div class="panel-col">
+            <section class="panel" aria-labelledby="title-sp">
+              <div class="panel__head">
+                <span class="panel__dot panel__dot--sp"></span>
+                <h2 class="panel__title" id="title-sp">Saturation</h2>
+              </div>
+              <div class="reading__row">
+                <div class="reading__value">
+                  <output class="big-number big-number--sp" id="sp-value" for="sp-range">97</output>
+                  <span class="unit">%</span>
+                </div>
+                <div class="steppers">
+                  <button type="button" class="step step--md" data-step="spo2" data-dir="-1" aria-label="Diminuer la saturation">
+                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+                  </button>
+                  <button type="button" class="step step--md" data-step="spo2" data-dir="1" aria-label="Augmenter la saturation">
+                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <input type="range" class="range range--sp" id="sp-range" min="50" max="100" step="1" value="97" aria-label="Saturation en oxygène, en pourcentage" />
+            </section>
+
+            <section class="panel" aria-labelledby="title-bp">
+              <div class="panel__head">
+                <span class="panel__dot panel__dot--bp"></span>
+                <h2 class="panel__title" id="title-bp">Tension</h2>
+              </div>
+              <div class="bp-reading">
+                <output class="big-number big-number--bp" id="bp-value">128/76</output>
+                <span class="bp-mean" id="bp-mean">PAM 93</span>
+              </div>
+              <div class="bp-rows">
+                <div class="bp-row">
+                  <span class="bp-row__label" id="label-sys">Systolique</span>
+                  <div class="bp-row__ctrl">
+                    <button type="button" class="step step--sm" data-step="sys" data-dir="-1" aria-label="Diminuer la systolique">
+                      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+                    </button>
+                    <span class="bp-row__value" id="sys-value" aria-labelledby="label-sys">128</span>
+                    <button type="button" class="step step--sm" data-step="sys" data-dir="1" aria-label="Augmenter la systolique">
+                      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="bp-row">
+                  <span class="bp-row__label" id="label-dia">Diastolique</span>
+                  <div class="bp-row__ctrl">
+                    <button type="button" class="step step--sm" data-step="dia" data-dir="-1" aria-label="Diminuer la diastolique">
+                      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+                    </button>
+                    <span class="bp-row__value" id="dia-value" aria-labelledby="label-dia">76</span>
+                    <button type="button" class="step step--sm" data-step="dia" data-dir="1" aria-label="Augmenter la diastolique">
+                      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <dialog class="notice" id="notice" aria-labelledby="notice-title" aria-describedby="notice-text">
+      <div class="notice__card">
+        <h2 class="notice__title" id="notice-title"></h2>
+        <p class="notice__text" id="notice-text"></p>
+        <div class="notice__actions">
+          <button type="button" class="btn btn--ghost" id="notice-retry" hidden>Réessayer</button>
+          <a class="btn" href="/">Retour à l'accueil</a>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

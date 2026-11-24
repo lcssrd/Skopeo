@@ -1,0 +1,14 @@
+node_modules/
+coverage/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Réglages locaux de l'éditeur
+.claude/

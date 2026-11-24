@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#06122e" />
+    <meta name="color-scheme" content="dark" />
+    <title>Scope — Skopéo</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+      rel="preload"
+      href="/fonts/inter-v20-latin-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script src="/js/page-transition.js"></script>
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/scope.css" />
+    <script type="module" src="/js/scope.js"></script>
+  </head>
+  <body class="scope-body">
+    <audio id="cuff-sound" src="/audio/brassard.mp3" preload="auto"></audio>
+    <audio id="alarm-sound" src="/audio/alarme.mp3" preload="auto" loop></audio>
+    <noscript><p class="noscript">Le simulateur a besoin de JavaScript pour fonctionner.</p></noscript>
+    <main class="scope">
+      <header class="scope-top">
+        <div class="scope-top__start">
+          <a href="/" class="back-btn back-btn--dark" aria-label="Retour à l'accueil">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+          </a>
+          <h1 class="scope-name">Scope</h1>
+          <div class="pill pill--dark">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8fa3c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"></path><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"></path></svg>
+            <span class="pill__label">Code</span>
+            <span class="pill__code" id="code">––––</span>
+          </div>
+          <span class="link-state" id="link-state" role="status" aria-live="polite"></span>
+        </div>
+        <div class="alarm" id="alarm" role="alert" hidden>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"></path><path d="M12 10v4"></path><path d="M12 17.5v.01"></path></svg>
+          <span id="alarm-text"></span>
+          <svg class="alarm__muted" id="alarm-muted" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M8.7 4.4A6 6 0 0 1 18 9.5V13l1.6 2.6"></path><path d="M6 9.5V13l-2 3.5h12.5"></path><path d="M10 19.5a2.2 2.2 0 0 0 4 0"></path><path d="M3.5 3.5l17 17"></path></svg>
+        </div>
+        <div class="scope-top__end">
+          <button type="button" class="tool-btn tool-btn--mute" id="mute-btn" aria-pressed="false" title="Couper le son des alarmes">
+            <span class="tool-btn__icon" aria-hidden="true">
+              <svg class="icon-bell" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5a6 6 0 0 1 12 0V13l2 3.5H4L6 13z"></path><path d="M10 19.5a2.2 2.2 0 0 0 4 0"></path></svg>
+              <svg class="icon-bell-off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 4.4A6 6 0 0 1 18 9.5V13l1.6 2.6"></path><path d="M6 9.5V13l-2 3.5h12.5"></path><path d="M10 19.5a2.2 2.2 0 0 0 4 0"></path><path d="M3.5 3.5l17 17"></path></svg>
+            </span>
+            <span class="tool-btn__text">Silence</span>
+          </button>
+          <button type="button" class="tool-btn" id="settings-btn" aria-haspopup="dialog" aria-controls="alarm-settings">
+            <span class="tool-btn__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9"></path><path d="M17 7h3"></path><circle cx="15" cy="7" r="2.2"></circle><path d="M4 17h3"></path><path d="M11 17h9"></path><circle cx="9" cy="17" r="2.2"></circle></svg>
+            </span>
+            <span class="tool-btn__text">Alarmes</span>
+          </button>
+          <button type="button" class="tool-btn tool-btn--icon fullscreen-btn" aria-pressed="false" aria-label="Plein écran" title="Plein écran" hidden>
+            <span class="tool-btn__icon" aria-hidden="true">
+              <svg class="icon-expand" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg>
+              <svg class="icon-collapse" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4"></path><path d="M15 4v5h5"></path><path d="M9 20v-5H4"></path><path d="M15 20v-5h5"></path></svg>
+            </span>
+          </button>
+          <time class="clock" id="clock">--:--</time>
+        </div>
+      </header>
+
+      <section class="channel channel--ecg" id="channel-ecg" aria-label="ECG et fréquence cardiaque">
+        <div class="wave">
+          <div class="wave__label">
+            <span class="wave__lead">II</span>
+            <span class="wave__rhythm" id="rhythm-label">Rythme sinusal</span>
+          </div>
+          <canvas id="ecg-trace" aria-hidden="true"></canvas>
+          <div class="wave__flat" id="ecg-flat" aria-hidden="true" hidden></div>
+        </div>
+        <div class="readout">
+          <div class="readout__top">
+            <div class="readout__name">
+              <span>FC</span>
+              <svg class="heart" id="heart" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"></path></svg>
+            </div>
+            <div class="readout__limits"><span class="visually-hidden">Limites d'alarme</span>
+              <span id="limit-fc-high">120</span>
+              <span id="limit-fc-low">50</span>
+            </div>
+          </div>
+          <div class="readout__value">
+            <span class="value value--fc" id="fc-value">78</span>
+          </div>
+          <div class="readout__bottom">
+            <button type="button" class="switch switch--ecg" id="ecg-switch" role="switch" aria-checked="true" aria-label="ECG">
+              <span class="switch__track"><span class="switch__knob"></span></span>
+              <span id="ecg-state" aria-hidden="true">On</span>
+            </button>
+            <span class="readout__unit">bpm</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="channel channel--pleth" id="channel-sp" aria-label="Saturation et pléthysmographie">
+        <div class="wave">
+          <div class="wave__label">
+            <span class="wave__lead">Pleth</span>
+          </div>
+          <canvas id="pleth-trace" aria-hidden="true"></canvas>
+          <div class="wave__flat" id="pleth-flat" aria-hidden="true" hidden></div>
+        </div>
+        <div class="readout">
+          <div class="readout__top">
+            <div class="readout__name"><span>SpO₂</span></div>
+            <div class="readout__limits"><span class="visually-hidden">Limites d'alarme</span>
+              <span>100</span>
+              <span id="limit-sp-low">90</span>
+            </div>
+          </div>
+          <div class="readout__value">
+            <span class="value value--sp" id="sp-value">97</span>
+          </div>
+          <div class="readout__bottom">
+            <button type="button" class="switch switch--sp" id="sp-switch" role="switch" aria-checked="true" aria-label="SpO₂">
+              <span class="switch__track"><span class="switch__knob"></span></span>
+              <span id="sp-state" aria-hidden="true">On</span>
+            </button>
+            <span class="readout__unit">%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="channel--pni" id="channel-bp" aria-label="Pression artérielle non invasive">
+        <div class="pni__name">
+          <span class="pni__title">PNI</span>
+          <span class="pni__unit">mmHg</span>
+        </div>
+        <div class="pni__reading">
+          <span class="pni__value" id="pni-value">– – –/– – –</span>
+          <span class="pni__mean" id="pni-mean">(– – –)</span>
+          <span class="pni__value pni__cuff" id="pni-cuff" hidden>0</span>
+          <span class="pni__cuff-label" id="pni-cuff-label" hidden>brassard</span>
+        </div>
+        <div class="pni__time">
+          <div class="pni__clock">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8fa3c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
+            <span id="pni-time">--:--</span>
+          </div>
+          <span class="pni__caption">Dernière mesure</span>
+        </div>
+        <button type="button" class="pni-btn" id="pni-btn">
+          <svg id="pni-icon-start" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"></path></svg>
+          <svg id="pni-icon-stop" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" hidden><rect x="5.5" y="5.5" width="13" height="13" rx="2"></rect></svg>
+          <span id="pni-label">Start</span>
+        </button>
+      </section>
+    </main>
+
+    <dialog class="drawer" id="alarm-settings" aria-labelledby="drawer-title">
+      <div class="drawer__panel">
+        <header class="drawer__head">
+          <div class="drawer__heading">
+            <span class="drawer__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5a6 6 0 0 1 12 0V13l2 3.5H4L6 13z"></path><path d="M10 19.5a2.2 2.2 0 0 0 4 0"></path></svg>
+            </span>
+            <h2 class="drawer__title" id="drawer-title">Réglage des alarmes</h2>
+          </div>
+          <button type="button" class="drawer__close" data-close aria-label="Fermer les réglages">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+          </button>
+        </header>
+
+        <div class="drawer__body">
+          <section class="limit-group limit-group--fc" aria-labelledby="group-fc">
+            <h3 class="limit-group__title" id="group-fc">Fréquence cardiaque <span class="limit-group__unit">bpm</span></h3>
+            <div class="limit" data-limit="fcHigh">
+              <span class="limit__label" id="label-fcHigh">Seuil haut</span>
+              <div class="limit__ctrl">
+                <button type="button" class="limit__step" data-dir="-1" aria-label="Baisser le seuil haut de fréquence">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+                </button>
+                <output class="limit__value" aria-labelledby="group-fc label-fcHigh">120</output>
+                <button type="button" class="limit__step" data-dir="1" aria-label="Monter le seuil haut de fréquence">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div class="limit" data-limit="fcLow">
+              <span class="limit__label" id="label-fcLow">Seuil bas</span>
+              <div class="limit__ctrl">
+                <button type="button" class="limit__step" data-dir="-1" aria-label="Baisser le seuil bas de fréquence">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+                </button>
+                <output class="limit__value" aria-labelledby="group-fc label-fcLow">50</output>
+                <button type="button" class="limit__step" data-dir="1" aria-label="Monter le seuil bas de fréquence">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="limit-group limit-group--sp" aria-labelledby="group-sp">
+            <h3 class="limit-group__title" id="group-sp">Saturation <span class="limit-group__unit">%</span></h3>
+            <div class="limit" data-limit="spo2Low">
+              <span class="limit__label" id="label-spo2Low">Seuil bas</span>
+              <div class="limit__ctrl">
+                <button type="button" class="limit__step" data-dir="-1" aria-label="Baisser le seuil bas de saturation">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+                </button>
+                <output class="limit__value" aria-labelledby="group-sp label-spo2Low">90</output>
+                <button type="button" class="limit__step" data-dir="1" aria-label="Monter le seuil bas de saturation">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="limit-group limit-group--bp" aria-labelledby="group-bp">
+            <h3 class="limit-group__title" id="group-bp">Pression systolique <span class="limit-group__unit">mmHg</span></h3>
+            <div class="limit" data-limit="sysHigh">
+              <span class="limit__label" id="label-sysHigh">Seuil haut</span>
+              <div class="limit__ctrl">
+                <button type="button" class="limit__step" data-dir="-1" aria-label="Baisser le seuil haut de pression">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+                </button>
+                <output class="limit__value" aria-labelledby="group-bp label-sysHigh">160</output>
+                <button type="button" class="limit__step" data-dir="1" aria-label="Monter le seuil haut de pression">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div class="limit" data-limit="sysLow">
+              <span class="limit__label" id="label-sysLow">Seuil bas</span>
+              <div class="limit__ctrl">
+                <button type="button" class="limit__step" data-dir="-1" aria-label="Baisser le seuil bas de pression">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+                </button>
+                <output class="limit__value" aria-labelledby="group-bp label-sysLow">90</output>
+                <button type="button" class="limit__step" data-dir="1" aria-label="Monter le seuil bas de pression">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="drawer__foot">
+          <button type="button" class="drawer__reset" id="limits-reset">Valeurs par défaut</button>
+          <button type="button" class="drawer__done" data-close>Terminé</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="notice" id="notice" aria-labelledby="notice-title" aria-describedby="notice-text">
+      <div class="notice__card">
+        <h2 class="notice__title" id="notice-title"></h2>
+        <p class="notice__text" id="notice-text"></p>
+        <div class="notice__actions">
+          <button type="button" class="btn btn--ghost" id="notice-retry" hidden>Réessayer</button>
+          <a class="btn" href="/">Retour à l'accueil</a>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

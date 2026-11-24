@@ -1,0 +1,13 @@
+node_modules
+test
+coverage
+.env
+.env.*
+*.pem
+*.key
+*.crt
+.git
+.vscode
+.claude
+Dockerfile
+.dockerignore

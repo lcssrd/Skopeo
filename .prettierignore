@@ -1,0 +1,4 @@
+node_modules/
+package-lock.json
+# Pages HTML : les tracés SVG très longs et le balisage sont laissés tels quels.
+views/
