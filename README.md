@@ -3,9 +3,10 @@
 Simulateur de scope pour la formation en soins. Deux tablettes (ou téléphones) travaillent ensemble :
 
 - **Pilote** (formateur) : choisit le rythme (sinusal, bradycardie, tachycardie, FA, TV) et règle la
-  fréquence, la SpO₂ et la tension. Avec la **transition douce**, le Scope passe progressivement
-  d'un rythme à l'autre : la fréquence rejoint sa cible en quelques secondes et les battements des
-  deux rythmes s'entremêlent (extrasystoles avant une TV, ondes f qui apparaissent en FA…) ;
+  fréquence, la SpO₂ et la tension. Avec la **transition douce**, le Scope change progressivement :
+  la fréquence rejoint sa cible en quelques secondes, les battements des deux rythmes s'entremêlent
+  (ondes f qui apparaissent en FA…), la TV se déclenche une fois la fréquence cible atteinte, et la
+  SpO₂ rejoint sa nouvelle valeur à 0,5–3 % par seconde ;
 - **Scope** (écran patient) : affiche en direct l'ECG, la pléthysmographie, les valeurs et les alarmes
   (sonores, avec bouton **Silence** et seuils réglables dans le volet **Alarmes**, mémorisés sur
   l'appareil). L'apprenant peut débrancher les capteurs (On/Off) et lancer une mesure de pression

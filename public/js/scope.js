@@ -13,6 +13,7 @@ import { openChannel } from './lib/channel.js';
 import { playChime, startAlarm, stopAlarm, unlockAudio } from './lib/sounds.js';
 import { storage } from './lib/storage.js';
 import { SweepTrace, runMonitor } from './lib/trace.js';
+import { Ramp } from './lib/ramp.js';
 import { LiveSignal, staticSignal } from './lib/waveforms.js';
 import {
   byId,
@@ -147,9 +148,15 @@ function updateTraces() {
   if (prefersReducedMotion) drawStillTraces();
 }
 
-/** Constantes telles qu'affichées à cet instant (fréquence et rythme en cours de transition). */
+/**
+ * Saturation en transition douce : entre 0,5 et 3 % par seconde (désaturation ou
+ * récupération réalistes), plus lente à l'approche de la cible.
+ */
+const spo2Ramp = new Ramp(vitals.spo2, { timeConstant: 4, minRate: 0.5, maxRate: 3 });
+
+/** Constantes telles qu'affichées à cet instant (fréquence, rythme et SpO₂ en transition). */
 function liveVitals() {
-  return { ...vitals, fc: signal.displayFc, rhythm: signal.displayRhythm };
+  return { ...vitals, fc: signal.displayFc, rhythm: signal.displayRhythm, spo2: spo2Ramp.display };
 }
 
 // ——— Affichage ———
@@ -163,7 +170,7 @@ function render() {
 
   el.fcValue.textContent = ecgOn ? String(live.fc) : '– – –';
   el.fcValue.toggleAttribute('data-off', !ecgOn);
-  el.spValue.textContent = spOn ? String(vitals.spo2) : '– – –';
+  el.spValue.textContent = spOn ? String(live.spo2) : '– – –';
   el.spValue.toggleAttribute('data-off', !spOn);
 
   el.ecgSwitch.setAttribute('aria-checked', String(ecgOn));
@@ -229,19 +236,30 @@ function setVitals(raw) {
   vitals = next;
   // Première réception : on affiche l'état tel quel, sans transition depuis les valeurs par défaut.
   signal.set(vitals, { immediate: !vitalsReceived });
+  spo2Ramp.set(vitals.spo2, { smooth: vitals.smooth, immediate: !vitalsReceived });
   vitalsReceived = true;
   updateTraces();
   render();
 }
 
-// Pendant une transition douce, la fréquence et le rythme affichés évoluent seuls.
+// Pendant une transition douce, fréquence, rythme et saturation affichés évoluent seuls.
 let shownFc = null;
 let shownRhythm = null;
+let shownSpo2 = null;
 setInterval(() => {
-  signal.update(performance.now() / 1000);
-  if (signal.displayFc === shownFc && signal.displayRhythm === shownRhythm) return;
+  const now = performance.now() / 1000;
+  signal.update(now);
+  spo2Ramp.update(now);
+  if (
+    signal.displayFc === shownFc &&
+    signal.displayRhythm === shownRhythm &&
+    spo2Ramp.display === shownSpo2
+  ) {
+    return;
+  }
   shownFc = signal.displayFc;
   shownRhythm = signal.displayRhythm;
+  shownSpo2 = spo2Ramp.display;
   if (prefersReducedMotion) drawStillTraces();
   render();
 }, LIVE_REFRESH_MS);
