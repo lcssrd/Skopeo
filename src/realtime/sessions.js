@@ -22,9 +22,31 @@ function hashToken(token) {
   return createHash('sha256').update(token, 'utf8').digest();
 }
 
+/**
+ * Synthèse de ce qu'affichent les écrans patients d'une session (Scope, Dinamap),
+ * montrée au Pilote : la SpO₂ de l'écran qui l'a signalée en dernier, et la mesure
+ * PNI la plus récente, quel que soit l'écran qui l'a prise. `null` sans aucun rapport.
+ * `reports` : `{ spo2, pressure, seq, pressureSeq }` (rangs croissants).
+ */
+export function mergeDisplays(reports) {
+  if (reports.length === 0) return null;
+  const latest = (key, rank) =>
+    reports.reduce((best, report) => {
+      if (report[key] === null) return best;
+      return best === null || report[rank] > best[rank] ? report : best;
+    }, null);
+  const spo2 = latest('spo2', 'seq');
+  const pressure = latest('pressure', 'pressureSeq');
+  return Object.freeze({
+    spo2: spo2 ? spo2.spo2 : null,
+    pressure: pressure ? pressure.pressure : null,
+  });
+}
+
 export class SessionStore {
   #sessions = new Map();
   #membership = new WeakMap();
+  #reportSeq = 0;
   #maxSessions;
   #maxScopes;
   #ttlMs;
@@ -107,42 +129,57 @@ export class SessionStore {
   }
 
   /**
-   * Retire un client de sa session. Renvoie `{ session, role, displayCleared }`
-   * ou `null` ; `displayCleared` indique que ce Scope était la source de `display`.
+   * Retire un client de sa session. Renvoie `{ session, role, displayChanged }`
+   * ou `null` ; `displayChanged` indique que la synthèse `display` a changé.
    */
   leave(client) {
     const member = this.#membership.get(client);
     if (!member) return null;
     this.#membership.delete(client);
     const { session, role } = member;
-    let displayCleared = false;
+    let displayChanged = false;
     if (role === 'pilot' && session.pilot === client) {
       session.pilot = null;
       session.pilotLeftAt = this.#now();
     } else {
       session.scopes.delete(client);
-      if (session.displayFrom === client) {
-        session.display = null;
-        session.displayFrom = null;
-        displayCleared = true;
-      }
+      if (session.reports.delete(client)) displayChanged = this.#refreshDisplay(session);
     }
     this.#touch(session);
-    return { session, role, displayCleared };
+    return { session, role, displayChanged };
   }
 
   /**
-   * Un Scope signale ce qu'il affiche (le dernier qui parle fait foi).
-   * Renvoie la session, ou `null` si le rapport est invalide.
+   * Un écran patient (Scope, Dinamap) signale ce qu'il affiche ; le Pilote reçoit la
+   * synthèse de tous les écrans (voir `mergeDisplays`). Renvoie la session, ou `null`
+   * si le rapport est invalide.
    */
   report(client, raw) {
     const member = this.#membership.get(client);
     if (!member || member.role !== 'scope') throw new SessionError('not-scope');
     const display = sanitizeDisplay(raw);
     if (!display) return null;
-    member.session.display = Object.freeze(display);
-    member.session.displayFrom = client;
-    return member.session;
+    const { session } = member;
+    const previous = session.reports.get(client);
+    const samePressure =
+      previous !== undefined && JSON.stringify(previous.pressure) === JSON.stringify(display.pressure);
+    this.#reportSeq += 1;
+    session.reports.set(client, {
+      ...display,
+      seq: this.#reportSeq,
+      // Rang de la mesure PNI : ne change que lorsqu'une nouvelle mesure s'affiche.
+      pressureSeq: samePressure ? previous.pressureSeq : this.#reportSeq,
+    });
+    this.#refreshDisplay(session);
+    return session;
+  }
+
+  /** Recalcule la synthèse des écrans ; renvoie true si elle a changé. */
+  #refreshDisplay(session) {
+    const next = mergeDisplays([...session.reports.values()]);
+    const changed = JSON.stringify(next) !== JSON.stringify(session.display);
+    session.display = next;
+    return changed;
   }
 
   roleOf(client) {
@@ -192,9 +229,10 @@ export class SessionStore {
     const session = {
       code,
       vitals: DEFAULT_VITALS,
-      /** Ce qu'affiche le Scope qui s'est signalé en dernier (voir `report`). */
+      /** Synthèse de ce qu'affichent les écrans patients (voir `report`), pour le Pilote. */
       display: null,
-      displayFrom: null,
+      /** Dernier rapport de chaque écran patient. */
+      reports: new Map(),
       tokenHash: null,
       pilot: null,
       pilotLeftAt: null,

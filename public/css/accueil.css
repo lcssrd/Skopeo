@@ -130,13 +130,25 @@
 .roles {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(16px, 3vw, 40px);
+  gap: clamp(16px, 2.6vw, 36px);
   width: 100%;
-  max-width: 1080px;
+  max-width: 1240px;
 }
 @media (min-width: 560px) {
   .roles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Deux colonnes : la carte Dinamap occupe seule la dernière rangée. */
+  #go-dinamap {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 760px) {
+  .roles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #go-dinamap {
+    grid-column: auto;
   }
 }
 .role-card {
@@ -296,6 +308,70 @@
   color: var(--amber);
 }
 
+/* Aperçu Dinamap : l'appareil en miniature */
+.role-preview--dinamap {
+  background: var(--preview);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(8px, 2.4vh, 18px);
+}
+.dinamap-preview {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 14px rgba(50, 57, 78, 0.22));
+}
+.pv-body {
+  fill: var(--surface);
+}
+.pv-base {
+  fill: var(--blue);
+}
+.pv-light {
+  fill: var(--track);
+}
+.pv-key {
+  fill: var(--control-hover);
+}
+.pv-key--coral {
+  fill: var(--coral);
+}
+.pv-key--blue {
+  fill: var(--blue);
+}
+.pv-key--amber {
+  fill: var(--amber);
+}
+.pv-key--ink {
+  fill: var(--ink);
+}
+.pv-bezel {
+  fill: var(--ink);
+}
+.pv-screen {
+  fill: var(--night);
+}
+.pv-ghost {
+  fill: rgba(199, 213, 224, 0.07);
+}
+.pv-pni {
+  fill: var(--blue-soft);
+}
+.pv-pulse {
+  fill: var(--teal);
+}
+.pv-sp {
+  fill: var(--amber);
+}
+.pv-port {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 3;
+  fill: #1c2540;
+}
+.pv-port--sp {
+  stroke: var(--amber);
+}
+
 .role-foot {
   display: flex;
   align-items: center;
@@ -321,6 +397,9 @@
 }
 #go-scope .role-name {
   view-transition-name: scope-title;
+}
+#go-dinamap .role-name {
+  view-transition-name: dinamap-title;
 }
 .role-sub {
   font-size: clamp(15px, min(4cqw, 2.8vh), 20px);

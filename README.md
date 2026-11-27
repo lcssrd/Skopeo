@@ -12,6 +12,24 @@ Simulateur de scope pour la formation en soins. Deux tablettes (ou téléphones)
   l'appareil). L'apprenant peut débrancher les capteurs (On/Off) et lancer une mesure de pression
   (PNI) : bruit de brassard pendant le gonflage, carillon quand la valeur s'affiche.
 
+- **Dinamap** (moniteur de tension et de saturation) : un appareil qui se manipule comme un vrai,
+  repris du moniteur A100 d'Aerosgnu et redessiné aux couleurs de Skopéo. Il occupe tout l'écran de
+  la tablette, en paysage comme en portrait :
+  - afficheurs lumineux à 7 segments (systolique, diastolique, PAM / pression du brassard, temps
+    écoulé depuis la dernière mesure, pouls, SpO₂ avec bargraphe de pouls) ;
+  - touches en relief : **Silence**, **Arrêt** (stoppe la mesure et le cycle, acquitte les alarmes
+    de la dernière PNI), **Menu** et **+ / −** (réglages), **PNI** (mesure unique), **Cycle**
+    (mesure automatique toutes les 1 à 60 min), **SpO₂** (brancher le capteur), **Marche** (arrêt,
+    puis test des afficheurs au rallumage). Les prises SpO₂ et PNI du socle se touchent aussi ;
+  - SpO₂ : 3 s de recherche du pouls, puis valeurs, bip de pouls dont la hauteur suit la saturation
+    (la touche **Silence** coupe les alarmes et ce bip) ; sans capteur, le pouls affiché est celui
+    de la dernière PNI ;
+  - alarmes : mêmes sons que le Scope, voyant d'alarme sur la tranche, case clignotante ; la
+    pression n'est jugée qu'au moment de sa mesure. Seuils, intervalle du cycle et bip de pouls se
+    règlent dans le **Menu** et sont mémorisés sur l'appareil ;
+  - le Pilote voit, comme pour le Scope, la SpO₂ et la dernière PNI affichées. Avec plusieurs
+    écrans, il montre la SpO₂ signalée en dernier et la mesure PNI la plus récente.
+
 Le bruit du brassard vient du moniteur Dinamap d'Aerosgnu (`public/audio/`). Les alarmes
 (salves de notes douces, plus rapides pour une alarme critique) et le carillon de fin de mesure
 sont synthétisés (`public/js/lib/sounds.js`). Les polices sont celles d'Eidos :
@@ -30,7 +48,7 @@ npm run dev          # http://127.0.0.1:3000, rechargement automatique
 
 1. Sur la tablette du formateur : ouvrir l'accueil, laisser le code vide et toucher **Pilote**.
    Un code est créé et affiché en haut de l'écran.
-2. Sur la tablette patient : saisir ce code sur l'accueil et toucher **Scope**.
+2. Sur la tablette patient : saisir ce code sur l'accueil et toucher **Scope** ou **Dinamap**.
 3. Tout réglage fait sur le Pilote apparaît immédiatement sur le Scope.
 
 Pour reprendre une session (après fermeture de l'onglet par exemple), saisir son code puis toucher
@@ -117,14 +135,16 @@ src/
   realtime/sessions.js  sessions, rôles et jetons (indépendant du transport)
   realtime/limits.js    limiteurs de débit
   shared/vitals.js      constantes et validation, partagées avec le navigateur
-views/                  pages HTML (Accueil, Pilote, Scope, 404)
+  shared/dinamap.js     réglages, menu et alarmes du moniteur Dinamap
+views/                  pages HTML (Accueil, Pilote, Scope, Dinamap, 404)
 public/
   css/                  jetons du design « Vibrance Clear » + styles par page
   js/                   modules ES (sans étape de compilation)
     lib/waveforms.js    générateur ECG / pléthysmographie
     lib/trace.js        tracé balayé sur <canvas>
     lib/channel.js      client WebSocket avec reconnexion automatique
-    lib/sounds.js       carillon de fin de mesure (Web Audio)
+    lib/sounds.js       alarmes, carillon de fin de mesure, bip de pouls (Web Audio)
+    lib/segments.js     afficheurs à 7 segments du Dinamap (SVG)
   audio/, fonts/        sons du Dinamap, polices d'Eidos
 test/                   tests unitaires, HTTP et WebSocket
 ```

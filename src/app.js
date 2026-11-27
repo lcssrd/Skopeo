@@ -19,6 +19,7 @@ const PAGES = Object.freeze({
   '/': 'index.html',
   '/pilote': 'pilote.html',
   '/scope': 'scope.html',
+  '/dinamap': 'dinamap.html',
 });
 
 const PERMISSIONS_POLICY = [

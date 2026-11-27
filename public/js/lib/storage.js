@@ -4,11 +4,13 @@
  * - le jeton du Pilote vit dans localStorage pour reprendre la main sur le même appareil.
  */
 import { isValidCode, sanitizeAlarmLimits } from '../shared/vitals.js';
+import { sanitizeDinamapSettings } from '../shared/dinamap.js';
 
 const CODE_KEY = 'skopeo.code';
 const PILOT_KEY = 'skopeo.pilot';
 const FLASH_KEY = 'skopeo.flash';
 const LIMITS_KEY = 'skopeo.alarmLimits';
+const DINAMAP_KEY = 'skopeo.dinamap';
 const MAX_TOKENS = 5;
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
@@ -57,6 +59,15 @@ export const storage = {
   },
   setAlarmLimits(limits) {
     attempt(() => localStorage.setItem(LIMITS_KEY, JSON.stringify(limits)));
+  },
+
+  /** Réglages du moniteur Dinamap de cet appareil (seuils, cycle PNI, bip de pouls). */
+  getDinamapSettings() {
+    const raw = attempt(() => localStorage.getItem(DINAMAP_KEY));
+    return sanitizeDinamapSettings(attempt(() => JSON.parse(raw ?? 'null')));
+  },
+  setDinamapSettings(settings) {
+    attempt(() => localStorage.setItem(DINAMAP_KEY, JSON.stringify(settings)));
   },
 
   /** Message à afficher une fois sur la page suivante. */

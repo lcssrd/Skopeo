@@ -15,6 +15,7 @@ describe('HTTP', () => {
     ['/', 'Skopéo'],
     ['/pilote', 'Pilote'],
     ['/scope', 'Scope'],
+    ['/dinamap', 'Dinamap'],
   ]) {
     it(`sert la page ${path}`, async () => {
       const res = await get(path);
@@ -58,6 +59,7 @@ describe('HTTP', () => {
       ['/css/base.css', /text\/css/],
       ['/js/pilote.js', /javascript/],
       ['/js/shared/vitals.js', /javascript/],
+      ['/js/shared/dinamap.js', /javascript/],
       ['/fonts/inter-v20-latin-regular.woff2', /font\/woff2/],
       ['/manifest.webmanifest', /manifest\+json/],
       ['/audio/brassard.mp3', /audio\/mpeg/],

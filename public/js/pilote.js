@@ -1,4 +1,4 @@
-/** Pilote (formateur) : règle les constantes affichées sur les Scopes. */
+/** Pilote (formateur) : règle les constantes affichées sur les écrans patients (Scope, Dinamap). */
 import {
   DEFAULT_VITALS,
   LIMITS,
@@ -49,7 +49,7 @@ let code = storage.getCode();
 let synced = false;
 let link = 'connecting';
 let scopes = 0;
-/** Ce qu'affiche le Scope (SpO₂ du moment, dernière PNI), ou `null` sans Scope. */
+/** Ce qu'affichent les écrans patients (SpO₂ du moment, dernière PNI), ou `null` sans écran. */
 let scopeDisplay = null;
 
 // ——— Aperçu de l'écran patient ———
@@ -119,8 +119,8 @@ function render({ immediate = false } = {}) {
 }
 
 /**
- * Grands chiffres SpO₂ et tension : ce qu'affiche le Scope (saturation du moment,
- * dernière PNI prise). Sans Scope connecté, ils montrent simplement les réglages.
+ * Grands chiffres SpO₂ et tension : ce qu'affichent les écrans patients (saturation du
+ * moment, dernière PNI prise, voir `mergeDisplays`). Sans écran, ils montrent les réglages.
  */
 function renderShown() {
   let spo2 = vitals.spo2;
@@ -146,16 +146,17 @@ function renderShown() {
 
 function renderStatus() {
   let state = 'idle';
-  let text = 'Aucun scope connecté';
+  // Écrans patients : Scope et Dinamap.
+  let text = 'Aucun écran connecté';
   if (link !== 'online') {
     state = 'wait';
     text = link === 'stopped' ? 'Déconnecté' : 'Reconnexion…';
   } else if (scopes === 1) {
     state = 'live';
-    text = 'Scope connecté';
+    text = '1 écran connecté';
   } else if (scopes > 1) {
     state = 'live';
-    text = `${scopes} scopes connectés`;
+    text = `${scopes} écrans connectés`;
   }
   el.statusDot.dataset.state = state;
   el.statusText.textContent = text;

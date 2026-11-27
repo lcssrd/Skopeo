@@ -46,13 +46,15 @@ byId('go-pilot').addEventListener('click', (event) => {
   }
 });
 
-// Scope : le code affiché sur le Pilote est obligatoire.
-byId('go-scope').addEventListener('click', (event) => {
-  const code = input.value;
-  if (!isValidCode(code)) {
-    event.preventDefault();
-    showError('Saisissez le code à 4 chiffres affiché sur le Pilote.');
-    return;
-  }
-  storage.setCode(code);
-});
+// Scope et Dinamap : le code affiché sur le Pilote est obligatoire.
+for (const id of ['go-scope', 'go-dinamap']) {
+  byId(id).addEventListener('click', (event) => {
+    const code = input.value;
+    if (!isValidCode(code)) {
+      event.preventDefault();
+      showError('Saisissez le code à 4 chiffres affiché sur le Pilote.');
+      return;
+    }
+    storage.setCode(code);
+  });
+}

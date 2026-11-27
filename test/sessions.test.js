@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { SessionError, SessionStore } from '../src/realtime/sessions.js';
+import { SessionError, SessionStore, mergeDisplays } from '../src/realtime/sessions.js';
 
 function clock(start = 1_000_000) {
   let now = start;
@@ -115,5 +115,48 @@ describe('SessionStore', () => {
     assert.equal(store.sweep(), 1);
     assert.equal(store.has('7777'), false);
     assert.equal(store.has('8888'), true);
+  });
+
+  it('montre au Pilote la synthèse des écrans patients (Scope et Dinamap)', () => {
+    const store = new SessionStore();
+    store.joinPilot(client('p'), { code: '5555' });
+    const scope = client('scope');
+    const dinamap = client('dinamap');
+    store.joinScope(scope, '5555');
+    const session = store.joinScope(dinamap, '5555');
+    const bp = (sys, dia, time) => ({ sys, dia, time });
+
+    store.report(scope, { spo2: 97, pressure: bp(120, 80, '10:00') });
+    store.report(dinamap, { spo2: null, pressure: null });
+    assert.deepEqual(session.display, { spo2: 97, pressure: bp(120, 80, '10:00') });
+
+    // Nouvelle mesure sur la Dinamap : c'est elle qui s'affiche…
+    store.report(dinamap, { spo2: 95, pressure: bp(90, 60, '10:05') });
+    assert.deepEqual(session.display, { spo2: 95, pressure: bp(90, 60, '10:05') });
+    // … même si le Scope continue d'envoyer son ancienne mesure avec sa SpO₂.
+    store.report(scope, { spo2: 94, pressure: bp(120, 80, '10:00') });
+    assert.deepEqual(session.display, { spo2: 94, pressure: bp(90, 60, '10:05') });
+
+    // La Dinamap se déconnecte : on revient à ce qu'affiche le Scope.
+    assert.equal(store.leave(dinamap).displayChanged, true);
+    assert.deepEqual(session.display, { spo2: 94, pressure: bp(120, 80, '10:00') });
+    assert.equal(store.leave(scope).displayChanged, true);
+    assert.equal(session.display, null);
+  });
+
+  it('ne signale pas de changement quand un écran muet se déconnecte', () => {
+    const store = new SessionStore();
+    store.joinPilot(client('p'), { code: '6666' });
+    const quiet = client('quiet');
+    store.joinScope(quiet, '6666');
+    assert.equal(store.leave(quiet).displayChanged, false);
+  });
+});
+
+describe('mergeDisplays', () => {
+  it('renvoie null sans rapport et des valeurs nulles si rien ne s’affiche', () => {
+    assert.equal(mergeDisplays([]), null);
+    const report = { spo2: null, pressure: null, seq: 1, pressureSeq: 1 };
+    assert.deepEqual(mergeDisplays([report]), { spo2: null, pressure: null });
   });
 });

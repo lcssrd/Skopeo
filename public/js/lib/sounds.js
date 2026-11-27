@@ -84,6 +84,20 @@ export function stopAlarm() {
 }
 
 /**
+ * Bip de pouls de l'oxymètre (moniteur Dinamap) : note brève et ronde, jouée `delay`
+ * secondes plus tard. Sa hauteur suit la SpO₂, comme sur les oxymètres réels :
+ * un demi-ton plus grave par point perdu sous 100 % (borné à 80 %).
+ */
+export function playPulseBeep(spo2, delay = 0) {
+  if (!context || context.state !== 'running') return;
+  const semitones = Math.max(-20, Math.min(0, spo2 - 100));
+  const master = context.createGain();
+  master.gain.value = 0.13;
+  master.connect(context.destination);
+  softNote(context, master, 880 * 2 ** (semitones / 12), context.currentTime + 0.01 + delay, 0.1);
+}
+
+/**
  * Carillon doux de fin de mesure PNI : deux notes (mi puis la, quarte montante),
  * attaque rapide et extinction progressive pour éviter tout claquement.
  */

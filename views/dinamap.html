@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#06122e" />
+    <meta name="color-scheme" content="dark" />
+    <title>Dinamap — Skopéo</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+      rel="preload"
+      href="/fonts/inter-v20-latin-600.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script src="/js/page-transition.js"></script>
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/dinamap.css" />
+    <script type="module" src="/js/dinamap.js"></script>
+  </head>
+  <body class="dina-body">
+    <audio id="cuff-sound" src="/audio/brassard.mp3" preload="auto"></audio>
+    <noscript><p class="noscript">Le simulateur a besoin de JavaScript pour fonctionner.</p></noscript>
+    <main class="dina">
+      <header class="dina-top">
+        <div class="dina-top__start">
+          <a href="/" class="dina-back" aria-label="Retour à l'accueil">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+          </a>
+          <h1 class="dina-name">Dinamap</h1>
+          <div class="dina-code">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8fa3c0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"></path><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"></path></svg>
+            <span class="dina-code__label">Code</span>
+            <span class="dina-code__value" id="code">––––</span>
+          </div>
+          <span class="dina-link" id="link-state" role="status" aria-live="polite"></span>
+        </div>
+        <button type="button" class="dina-icon-btn fullscreen-btn" aria-pressed="false" aria-label="Plein écran" title="Plein écran" hidden>
+          <svg class="icon-expand" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg>
+          <svg class="icon-collapse" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4"></path><path d="M15 4v5h5"></path><path d="M9 20v-5H4"></path><path d="M15 20v-5h5"></path></svg>
+        </button>
+      </header>
+
+      <div class="dina-stage">
+        <section class="device" id="device" data-power="on" aria-label="Moniteur de signes vitaux : pression non invasive et saturation">
+          <span class="device__lightbar" id="lightbar" aria-hidden="true"></span>
+
+          <!-- Touches de gauche -->
+          <div class="wing wing--left" role="group" aria-label="Alarmes et réglages">
+            <div class="key-cell">
+              <span class="key-label"><span class="key-led key-led--amber" id="led-silence"></span>Silence</span>
+              <button type="button" class="key" id="key-silence" aria-pressed="false" aria-label="Silence : coupe le son des alarmes et le bip de pouls">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 4.4A6 6 0 0 1 18 9.5V13l1.6 2.6"></path><path d="M6 9.5V13l-2 3.5h12.5"></path><path d="M10 19.5a2.2 2.2 0 0 0 4 0"></path><path d="M3.5 3.5l17 17"></path></svg>
+              </button>
+            </div>
+            <div class="key-cell">
+              <span class="key-label">Arrêt</span>
+              <button type="button" class="key key--coral" id="key-stop" aria-label="Arrêt : stoppe la mesure de pression et le cycle">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="5.5" width="13" height="13" rx="2.2"></rect></svg>
+              </button>
+            </div>
+            <div class="key-cell">
+              <span class="key-label"><span class="key-led" id="led-menu"></span>Menu</span>
+              <button type="button" class="key" id="key-menu" aria-pressed="false" aria-label="Menu des réglages">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h14"></path><path d="M5 12h14"></path><path d="M5 17h14"></path></svg>
+              </button>
+            </div>
+            <div class="key-cell">
+              <div class="rocker" role="group" aria-label="Réglage de la valeur">
+                <button type="button" class="rocker__half" id="key-plus" aria-label="Augmenter">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                </button>
+                <button type="button" class="rocker__half" id="key-minus" aria-label="Diminuer">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 12h14"></path></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Écran à afficheurs lumineux -->
+          <div class="screen">
+            <div class="glass" id="glass">
+              <div class="status">
+                <span class="status__chip">Adulte</span>
+                <span class="status__mode" id="mode-text">PNI manuel</span>
+                <span class="status__alarm" id="alarm" role="alert" hidden>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"></path><path d="M12 10v4"></path><path d="M12 17.5v.01"></path></svg>
+                  <span id="alarm-text"></span>
+                  <svg id="alarm-muted" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M8.7 4.4A6 6 0 0 1 18 9.5V13l1.6 2.6"></path><path d="M6 9.5V13l-2 3.5h12.5"></path><path d="M10 19.5a2.2 2.2 0 0 0 4 0"></path><path d="M3.5 3.5l17 17"></path></svg>
+                </span>
+                <span class="status__fill"></span>
+                <span class="status__battery"><span class="battery" aria-hidden="true"><span class="battery__level"></span></span>Batterie</span>
+                <time class="status__clock" id="clock">--:--</time>
+              </div>
+
+              <div class="field field--pni field--sys" id="field-sys">
+                <div class="field__head"><span class="field__name">Systolique</span><span class="field__unit">mmHg</span></div>
+                <div class="field__body"><div class="seg" id="seg-sys"></div></div>
+              </div>
+
+              <div class="field field--pni field--dia" id="field-dia">
+                <div class="field__head"><span class="field__name">Diastolique</span><span class="field__unit">mmHg</span></div>
+                <div class="field__body"><div class="seg" id="seg-dia"></div></div>
+              </div>
+
+              <div class="field field--pni field--map" id="field-map">
+                <div class="field__head">
+                  <span class="field__name">PAM <span class="field__alt">/ Brassard</span></span>
+                  <span class="field__unit">mmHg</span>
+                </div>
+                <div class="field__body"><div class="seg" id="seg-map"></div></div>
+              </div>
+
+              <div class="field field--hist" id="field-hist">
+                <div class="field__head"><span class="field__name" id="hist-name">Dernière mesure</span><span class="field__unit">min</span></div>
+                <div class="field__body"><div class="seg" id="seg-hist"></div></div>
+                <span class="field__foot" id="hist-foot"></span>
+              </div>
+
+              <div class="field field--pulse" id="field-pulse">
+                <div class="field__head">
+                  <span class="field__name">Pouls <svg class="beat" id="beat" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"></path></svg></span>
+                  <span class="field__unit">bpm</span>
+                </div>
+                <div class="field__body"><div class="seg" id="seg-pulse"></div></div>
+                <span class="field__foot" id="pulse-foot"></span>
+              </div>
+
+              <div class="field field--spo2" id="field-spo2">
+                <div class="field__head"><span class="field__name">SpO₂</span><span class="field__unit">%</span></div>
+                <div class="field__body">
+                  <div class="seg" id="seg-spo2"></div>
+                  <div class="bar" id="bar" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <div class="menu" id="menu" hidden>
+                <div class="menu__top">
+                  <span>Réglages</span>
+                  <span class="menu__step" id="menu-step"></span>
+                </div>
+                <div class="menu__label" id="menu-label"></div>
+                <div class="menu__value">
+                  <div class="seg" id="seg-menu"></div>
+                  <span class="menu__unit" id="menu-unit"></span>
+                </div>
+                <div class="menu__hint">Menu : suivant · + / − : régler</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Touches de droite -->
+          <div class="wing wing--right" role="group" aria-label="Mesures">
+            <div class="key-cell">
+              <span class="key-label"><span class="key-led" id="led-pni"></span>PNI</span>
+              <button type="button" class="key key--blue key--pill" id="key-pni" aria-label="Lancer une mesure de pression">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="13" height="8" rx="2.5"></rect><path d="M7.5 8v8"></path><path d="M16 12h2.5a2 2 0 0 1 2 2v5"></path></svg>
+              </button>
+            </div>
+            <div class="key-cell">
+              <span class="key-label"><span class="key-led" id="led-cycle"></span>Cycle</span>
+              <button type="button" class="key" id="key-cycle" aria-pressed="false" aria-label="Cycle automatique de mesure de pression">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"></path><path d="M4 4v4h4"></path><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"></path><path d="M20 20v-4h-4"></path></svg>
+              </button>
+            </div>
+            <div class="key-cell">
+              <span class="key-label"><span class="key-led key-led--amber" id="led-spo2"></span>SpO₂</span>
+              <button type="button" class="key key--amber" id="key-spo2" aria-pressed="false" aria-label="Capteur de saturation">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s-6 6.6-6 10.6a6 6 0 0 0 12 0c0-4-6-10.6-6-10.6z"></path><path d="M9 14.5h1.6l1-2 1.6 4 1-2H15"></path></svg>
+              </button>
+            </div>
+            <div class="key-cell">
+              <span class="key-label"><span class="key-led key-led--teal" id="led-power"></span>Marche</span>
+              <button type="button" class="key key--ink" id="key-power" aria-pressed="true" aria-label="Marche / arrêt de l'appareil">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.5v8"></path><path d="M7.2 6.3a7.5 7.5 0 1 0 9.6 0"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Socle : marque et prises -->
+          <div class="base">
+            <div class="brand">
+              <span class="brand__logo">Skopéo</span>
+              <span class="brand__sub">Signes vitaux</span>
+            </div>
+            <div class="ports">
+              <button type="button" class="port port--spo2" id="port-spo2" aria-pressed="false" aria-label="Prise du capteur SpO₂">
+                <span class="port__socket"><span class="port__cable"></span><span class="port__plug"></span></span>
+                <span class="port__label">SpO₂</span>
+              </button>
+              <button type="button" class="port port--pni" id="port-pni" aria-label="Brassard : lancer une mesure de pression">
+                <span class="port__socket"><span class="port__cable"></span><span class="port__plug"></span></span>
+                <span class="port__label">PNI</span>
+              </button>
+            </div>
+            <div class="model">
+              <span class="model__name">S100</span>
+              <span class="model__sub">PNI · SpO₂</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog class="notice" id="notice" aria-labelledby="notice-title" aria-describedby="notice-text">
+      <div class="notice__card">
+        <h2 class="notice__title" id="notice-title"></h2>
+        <p class="notice__text" id="notice-text"></p>
+        <div class="notice__actions">
+          <button type="button" class="btn btn--ghost" id="notice-retry" hidden>Réessayer</button>
+          <a class="btn" href="/">Retour à l'accueil</a>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

@@ -6,11 +6,11 @@
  *     { type: 'join', role: 'pilot', code?: '1234', token?: '…' }
  *     { type: 'join', role: 'scope', code: '1234' }
  *     { type: 'update', vitals: { rhythm?, fc?, spo2?, sys?, dia? } }   (Pilote seulement)
- *     { type: 'display', display: { spo2, pressure } }                 (Scope seulement)
+ *     { type: 'display', display: { spo2, pressure } }       (écrans patients : Scope, Dinamap)
  *   serveur → client
  *     { type: 'joined', role, code, vitals, token?, display? }         (display : Pilote)
  *     { type: 'state', vitals }                                        (vers les Scopes)
- *     { type: 'display', display | null }   (vers le Pilote : ce qu'affiche le Scope)
+ *     { type: 'display', display | null }   (vers le Pilote : synthèse des écrans patients)
  *     { type: 'presence', pilot: boolean, scopes: number }
  *     { type: 'error', error: '<code>' } puis fermeture 4000 (raison = code)
  */
@@ -180,7 +180,7 @@ export function attachRealtime(server, { store, config, logger }) {
       else connectionsByIp.delete(ip);
       const member = store.leave(ws);
       if (member) broadcastPresence(member.session);
-      if (member?.displayCleared) sendDisplay(member.session);
+      if (member?.displayChanged) sendDisplay(member.session);
     });
 
     ws.on('error', (err) => logger.debug('websocket error', { err }));
