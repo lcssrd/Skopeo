@@ -438,6 +438,15 @@
   flex-wrap: wrap;
   gap: 6px 14px;
 }
+/* Réglage en attente : le grand chiffre montre ce qu'affiche le Scope. */
+.reading__target {
+  font-size: 17px;
+  color: var(--mist);
+  white-space: nowrap;
+}
+.big-number[data-off] {
+  color: var(--text-muted);
+}
 .bp-mean {
   font-size: 19px;
   font-weight: 400;

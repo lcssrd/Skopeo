@@ -27,8 +27,10 @@ import {
 } from './lib/ui.js';
 
 const WINDOW_SEC = 6;
-/** Rafraîchissement des valeurs affichées pendant une transition douce. */
+/** Suivi des transitions douces (rythme, courbes). */
 const LIVE_REFRESH_MS = 200;
+/** Comme un vrai moniteur, les chiffres (FC, SpO₂) ne sont recalculés que toutes les 2 s. */
+const NUMERIC_REFRESH_MS = 2000;
 /** Mesure PNI : gonflage et dégonflage par paliers, puis courte analyse. */
 const PNI_TICK_MS = 150;
 const PNI_INFLATE_STEP = 8;
@@ -67,6 +69,7 @@ const el = {
   plethCanvas: byId('pleth-trace'),
   plethFlat: byId('pleth-flat'),
   heart: byId('heart'),
+  fcName: byId('fc-name'),
   fcValue: byId('fc-value'),
   spValue: byId('sp-value'),
   ecgSwitch: byId('ecg-switch'),
@@ -154,23 +157,37 @@ function updateTraces() {
  */
 const spo2Ramp = new Ramp(vitals.spo2, { timeConstant: 4, minRate: 0.5, maxRate: 3 });
 
-/** Constantes telles qu'affichées à cet instant (fréquence, rythme et SpO₂ en transition). */
-function liveVitals() {
-  return { ...vitals, fc: signal.displayFc, rhythm: signal.displayRhythm, spo2: spo2Ramp.display };
+/** Chiffres affichés : relevés sur les valeurs en transition toutes les NUMERIC_REFRESH_MS. */
+let numbers = { fc: signal.displayFc, spo2: spo2Ramp.display };
+let numbersAt = performance.now();
+
+function sampleNumbers() {
+  numbers = { fc: signal.displayFc, spo2: spo2Ramp.display };
+  numbersAt = performance.now();
+}
+
+/** Constantes telles qu'affichées : rythme en direct, FC et SpO₂ au dernier relevé. */
+function shownVitals() {
+  return { ...vitals, rhythm: signal.displayRhythm, ...numbers };
 }
 
 // ——— Affichage ———
 function render() {
-  const live = liveVitals();
-  el.rhythmLabel.textContent = rhythmById(live.rhythm).scope;
+  const shown = shownVitals();
+  el.rhythmLabel.textContent = rhythmById(shown.rhythm).scope;
   el.rhythmLabel.hidden = !ecgOn;
   el.ecgFlat.hidden = ecgOn;
   el.plethFlat.hidden = spOn;
   el.heart.style.visibility = ecgOn ? 'visible' : 'hidden';
 
-  el.fcValue.textContent = ecgOn ? String(live.fc) : '– – –';
-  el.fcValue.toggleAttribute('data-off', !ecgOn);
-  el.spValue.textContent = spOn ? String(live.spo2) : '– – –';
+  // Sans ECG, l'oxymètre donne encore le pouls (sans tracé ECG).
+  const fcOn = ecgOn || spOn;
+  el.fcName.textContent = ecgOn || !spOn ? 'FC' : 'Pouls';
+  el.fcValue.textContent = fcOn ? String(shown.fc) : '– – –';
+  el.fcValue.toggleAttribute('data-off', !fcOn);
+  if (!ecgOn && spOn) el.fcValue.dataset.source = 'sp';
+  else delete el.fcValue.dataset.source;
+  el.spValue.textContent = spOn ? String(shown.spo2) : '– – –';
   el.spValue.toggleAttribute('data-off', !spOn);
 
   el.ecgSwitch.setAttribute('aria-checked', String(ecgOn));
@@ -180,6 +197,16 @@ function render() {
 
   renderPni();
   renderAlarms();
+  reportDisplay();
+}
+
+// Le Pilote affiche ce que montre le Scope : SpO₂ du moment et dernière PNI.
+let reported = null;
+function reportDisplay() {
+  const display = { spo2: spOn ? numbers.spo2 : null, pressure: pni.last };
+  const text = JSON.stringify(display);
+  if (text === reported) return;
+  if (channel.send({ type: 'display', display })) reported = text;
 }
 
 function renderPni() {
@@ -204,7 +231,7 @@ function renderPni() {
 }
 
 function renderAlarms() {
-  const alarms = evaluateAlarms(liveVitals(), { ecgOn, spOn, pressure: pni.last, limits });
+  const alarms = evaluateAlarms(shownVitals(), { ecgOn, spOn, pressure: pni.last, limits });
   setAlarm(el.channelEcg, alarms.fcAlarm ? (alarms.fcCritical ? 'critical' : 'warning') : null);
   setAlarm(el.channelSp, alarms.spAlarm ? 'warning' : null);
   setAlarm(el.channelBp, alarms.bpAlarm ? 'warning' : null);
@@ -237,30 +264,30 @@ function setVitals(raw) {
   // Première réception : on affiche l'état tel quel, sans transition depuis les valeurs par défaut.
   signal.set(vitals, { immediate: !vitalsReceived });
   spo2Ramp.set(vitals.spo2, { smooth: vitals.smooth, immediate: !vitalsReceived });
+  if (!vitalsReceived) sampleNumbers(); // sinon, les chiffres suivront au prochain relevé
   vitalsReceived = true;
   updateTraces();
   render();
 }
 
-// Pendant une transition douce, fréquence, rythme et saturation affichés évoluent seuls.
-let shownFc = null;
+// Pendant une transition douce, fréquence, rythme et saturation évoluent seuls ;
+// les chiffres, eux, ne sont relevés que toutes les NUMERIC_REFRESH_MS.
+let drawnFc = null;
 let shownRhythm = null;
-let shownSpo2 = null;
+let shownNumbers = numbers;
 setInterval(() => {
-  const now = performance.now() / 1000;
-  signal.update(now);
-  spo2Ramp.update(now);
-  if (
-    signal.displayFc === shownFc &&
-    signal.displayRhythm === shownRhythm &&
-    spo2Ramp.display === shownSpo2
-  ) {
-    return;
+  const nowMs = performance.now();
+  signal.update(nowMs / 1000);
+  spo2Ramp.update(nowMs / 1000);
+  // Demi-tick de tolérance : sans elle, la gigue du minuteur étire le cycle à 2,2 s.
+  if (nowMs - numbersAt >= NUMERIC_REFRESH_MS - LIVE_REFRESH_MS / 2) sampleNumbers();
+  if (prefersReducedMotion && signal.displayFc !== drawnFc) {
+    drawnFc = signal.displayFc;
+    drawStillTraces();
   }
-  shownFc = signal.displayFc;
+  if (signal.displayRhythm === shownRhythm && numbers === shownNumbers) return;
   shownRhythm = signal.displayRhythm;
-  shownSpo2 = spo2Ramp.display;
-  if (prefersReducedMotion) drawStillTraces();
+  shownNumbers = numbers;
   render();
 }, LIVE_REFRESH_MS);
 
@@ -439,6 +466,7 @@ function pniDone() {
   pni.last = { sys: vitals.sys, dia: vitals.dia, time: clockText() };
   renderPni();
   renderAlarms();
+  reportDisplay();
   playChime();
 }
 
@@ -468,7 +496,9 @@ const channel = openChannel({
   onJoined(msg) {
     everJoined = true;
     waitsForPilot = 0;
+    reported = null; // nouvelle connexion : le serveur doit tout réapprendre
     setVitals(msg.vitals);
+    reportDisplay();
   },
   onState: setVitals,
   onPresence(msg) {

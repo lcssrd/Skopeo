@@ -1,5 +1,12 @@
 /** Pilote (formateur) : règle les constantes affichées sur les Scopes. */
-import { DEFAULT_VITALS, LIMITS, applyPatch, meanPressure, rhythmById } from './shared/vitals.js';
+import {
+  DEFAULT_VITALS,
+  LIMITS,
+  applyPatch,
+  meanPressure,
+  rhythmById,
+  sanitizeDisplay,
+} from './shared/vitals.js';
 import { openChannel } from './lib/channel.js';
 import { storage } from './lib/storage.js';
 import { SweepTrace, runMonitor } from './lib/trace.js';
@@ -29,6 +36,7 @@ const el = {
   fcRange: byId('fc-range'),
   spValue: byId('sp-value'),
   spRange: byId('sp-range'),
+  spTarget: byId('sp-target'),
   bpValue: byId('bp-value'),
   bpMean: byId('bp-mean'),
   sysValue: byId('sys-value'),
@@ -41,6 +49,8 @@ let code = storage.getCode();
 let synced = false;
 let link = 'connecting';
 let scopes = 0;
+/** Ce qu'affiche le Scope (SpO₂ du moment, dernière PNI), ou `null` sans Scope. */
+let scopeDisplay = null;
 
 // ——— Aperçu de l'écran patient ———
 const signal = new LiveSignal(vitals);
@@ -99,16 +109,39 @@ function render({ immediate = false } = {}) {
   if (el.fcRange.valueAsNumber !== vitals.fc) el.fcRange.value = String(vitals.fc);
   el.fcRange.setAttribute('aria-valuetext', `${vitals.fc} battements par minute`);
 
-  el.spValue.textContent = String(vitals.spo2);
   if (el.spRange.valueAsNumber !== vitals.spo2) el.spRange.value = String(vitals.spo2);
   el.spRange.setAttribute('aria-valuetext', `${vitals.spo2} %`);
-
-  el.bpValue.textContent = `${vitals.sys}/${vitals.dia}`;
-  el.bpMean.textContent = `PAM ${meanPressure(vitals.sys, vitals.dia)}`;
   el.sysValue.textContent = String(vitals.sys);
   el.diaValue.textContent = String(vitals.dia);
+  renderShown();
 
   updatePreview({ immediate });
+}
+
+/**
+ * Grands chiffres SpO₂ et tension : ce qu'affiche le Scope (saturation du moment,
+ * dernière PNI prise). Sans Scope connecté, ils montrent simplement les réglages.
+ */
+function renderShown() {
+  let spo2 = vitals.spo2;
+  let pressure = { sys: vitals.sys, dia: vitals.dia };
+  let bpNote = `PAM ${meanPressure(vitals.sys, vitals.dia)}`;
+  if (scopeDisplay) {
+    spo2 = scopeDisplay.spo2;
+    pressure = scopeDisplay.pressure;
+    bpNote = pressure
+      ? `PAM ${meanPressure(pressure.sys, pressure.dia)} · ${pressure.time}`
+      : 'Aucune mesure';
+  }
+
+  el.spValue.textContent = spo2 === null ? '– – –' : String(spo2);
+  el.spValue.toggleAttribute('data-off', spo2 === null);
+  el.spTarget.hidden = spo2 === vitals.spo2;
+  el.spTarget.textContent = `→ ${vitals.spo2}`;
+
+  el.bpValue.textContent = pressure ? `${pressure.sys}/${pressure.dia}` : '– – –/– – –';
+  el.bpValue.toggleAttribute('data-off', !pressure);
+  el.bpMean.textContent = bpNote;
 }
 
 function renderStatus() {
@@ -184,6 +217,8 @@ const channel = openChannel({
     storage.setCode(code);
     if (msg.token) storage.setPilotToken(code, msg.token);
     el.code.textContent = code;
+    scopeDisplay = sanitizeDisplay(msg.display);
+    renderShown();
     if (synced) {
       // Reconnexion : nos réglages font foi (le serveur a pu redémarrer).
       channel.send({ type: 'update', vitals });
@@ -198,6 +233,10 @@ const channel = openChannel({
   onPresence(msg) {
     scopes = Number.isInteger(msg.scopes) ? msg.scopes : 0;
     renderStatus();
+  },
+  onDisplay(display) {
+    scopeDisplay = sanitizeDisplay(display);
+    renderShown();
   },
   onLink(state) {
     link = state;

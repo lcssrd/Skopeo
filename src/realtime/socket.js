@@ -6,9 +6,11 @@
  *     { type: 'join', role: 'pilot', code?: '1234', token?: '…' }
  *     { type: 'join', role: 'scope', code: '1234' }
  *     { type: 'update', vitals: { rhythm?, fc?, spo2?, sys?, dia? } }   (Pilote seulement)
+ *     { type: 'display', display: { spo2, pressure } }                 (Scope seulement)
  *   serveur → client
- *     { type: 'joined', role, code, vitals, token? }
+ *     { type: 'joined', role, code, vitals, token?, display? }         (display : Pilote)
  *     { type: 'state', vitals }                                        (vers les Scopes)
+ *     { type: 'display', display | null }   (vers le Pilote : ce qu'affiche le Scope)
  *     { type: 'presence', pilot: boolean, scopes: number }
  *     { type: 'error', error: '<code>' } puis fermeture 4000 (raison = code)
  */
@@ -89,6 +91,7 @@ export function attachRealtime(server, { store, config, logger }) {
           code: joined.session.code,
           token: joined.token,
           vitals: joined.session.vitals,
+          display: joined.session.display,
         });
         broadcastPresence(joined.session);
         logger.debug('pilot joined', { sessions: store.size });
@@ -122,6 +125,17 @@ export function attachRealtime(server, { store, config, logger }) {
     return true;
   }
 
+  function sendDisplay(session) {
+    if (session.pilot) send(session.pilot, { type: 'display', display: session.display });
+  }
+
+  function handleDisplay(ws, msg) {
+    const session = store.report(ws, msg.display);
+    if (!session) return fail(ws, 'bad-request');
+    sendDisplay(session);
+    return true;
+  }
+
   function onConnection(ws, ip) {
     connectionsByIp.set(ip, (connectionsByIp.get(ip) ?? 0) + 1);
     let joined = false;
@@ -151,6 +165,8 @@ export function attachRealtime(server, { store, config, logger }) {
         }
       } else if (msg.type === 'update' && joined && store.roleOf(ws) === 'pilot') {
         handleUpdate(ws, msg);
+      } else if (msg.type === 'display' && joined && store.roleOf(ws) === 'scope') {
+        handleDisplay(ws, msg);
       } else {
         fail(ws, 'bad-request');
       }
@@ -164,6 +180,7 @@ export function attachRealtime(server, { store, config, logger }) {
       else connectionsByIp.delete(ip);
       const member = store.leave(ws);
       if (member) broadcastPresence(member.session);
+      if (member?.displayCleared) sendDisplay(member.session);
     });
 
     ws.on('error', (err) => logger.debug('websocket error', { err }));

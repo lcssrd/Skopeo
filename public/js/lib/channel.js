@@ -7,7 +7,7 @@
 const APP_CLOSE_CODE = 4000;
 const MAX_DELAY_MS = 10_000;
 
-export function openChannel({ role, join, onJoined, onState, onPresence, onLink, onError }) {
+export function openChannel({ role, join, onJoined, onState, onPresence, onDisplay, onLink, onError }) {
   let ws = null;
   let joined = false;
   let stopped = false;
@@ -47,6 +47,8 @@ export function openChannel({ role, join, onJoined, onState, onPresence, onLink,
         onState?.(msg.vitals);
       } else if (msg.type === 'presence' && joined) {
         onPresence?.(msg);
+      } else if (msg.type === 'display' && joined) {
+        onDisplay?.(msg.display ?? null);
       } else if (msg.type === 'error') {
         lastError = String(msg.error);
       }

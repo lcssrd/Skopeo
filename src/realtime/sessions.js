@@ -6,7 +6,7 @@
  * (la socket WebSocket côté serveur, un simple objet dans les tests).
  */
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
-import { DEFAULT_VITALS, applyPatch, isValidCode } from '../shared/vitals.js';
+import { DEFAULT_VITALS, applyPatch, isValidCode, sanitizeDisplay } from '../shared/vitals.js';
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
@@ -106,20 +106,43 @@ export class SessionStore {
     return session;
   }
 
-  /** Retire un client de sa session. Renvoie `{ session, role }` ou `null`. */
+  /**
+   * Retire un client de sa session. Renvoie `{ session, role, displayCleared }`
+   * ou `null` ; `displayCleared` indique que ce Scope était la source de `display`.
+   */
   leave(client) {
     const member = this.#membership.get(client);
     if (!member) return null;
     this.#membership.delete(client);
     const { session, role } = member;
+    let displayCleared = false;
     if (role === 'pilot' && session.pilot === client) {
       session.pilot = null;
       session.pilotLeftAt = this.#now();
     } else {
       session.scopes.delete(client);
+      if (session.displayFrom === client) {
+        session.display = null;
+        session.displayFrom = null;
+        displayCleared = true;
+      }
     }
     this.#touch(session);
-    return member;
+    return { session, role, displayCleared };
+  }
+
+  /**
+   * Un Scope signale ce qu'il affiche (le dernier qui parle fait foi).
+   * Renvoie la session, ou `null` si le rapport est invalide.
+   */
+  report(client, raw) {
+    const member = this.#membership.get(client);
+    if (!member || member.role !== 'scope') throw new SessionError('not-scope');
+    const display = sanitizeDisplay(raw);
+    if (!display) return null;
+    member.session.display = Object.freeze(display);
+    member.session.displayFrom = client;
+    return member.session;
   }
 
   roleOf(client) {
@@ -169,6 +192,9 @@ export class SessionStore {
     const session = {
       code,
       vitals: DEFAULT_VITALS,
+      /** Ce qu'affiche le Scope qui s'est signalé en dernier (voir `report`). */
+      display: null,
+      displayFrom: null,
       tokenHash: null,
       pilot: null,
       pilotLeftAt: null,

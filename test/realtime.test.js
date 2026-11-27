@@ -45,6 +45,38 @@ describe('Temps réel', () => {
     p.close();
   });
 
+  it('renvoie au Pilote ce qu’affiche le Scope', async () => {
+    const { client: p, joined } = await pilot();
+    assert.equal(joined.display, null);
+    const s = await connect(server);
+    s.send({ type: 'join', role: 'scope', code: joined.code });
+    await s.nextOfType('joined');
+
+    const display = { spo2: 91, pressure: { sys: 120, dia: 80, time: '14:32' } };
+    s.send({ type: 'display', display });
+    assert.deepEqual(await p.nextOfType('display'), { type: 'display', display });
+
+    // Le Pilote qui se reconnecte retrouve l'affichage en cours.
+    const again = await pilot(joined.code, joined.token);
+    assert.deepEqual(again.joined.display, display);
+
+    s.close();
+    assert.deepEqual(await again.client.nextOfType('display'), { type: 'display', display: null });
+    again.client.close();
+    p.close();
+  });
+
+  it('refuse un affichage invalide ou venant du Pilote', async () => {
+    const { client: p, joined } = await pilot();
+    const s = await connect(server);
+    s.send({ type: 'join', role: 'scope', code: joined.code });
+    await s.nextOfType('joined');
+    s.send({ type: 'display', display: { spo2: 'beaucoup', pressure: null } });
+    assert.deepEqual(await s.closed, { code: 4000, reason: 'bad-request' });
+    p.send({ type: 'display', display: { spo2: 90, pressure: null } });
+    assert.deepEqual(await p.closed, { code: 4000, reason: 'bad-request' });
+  });
+
   it("refuse qu'un Scope modifie les constantes", async () => {
     const { client: p, joined } = await pilot();
     const s = await connect(server);

@@ -8,6 +8,7 @@ import {
   isValidCode,
   meanPressure,
   sanitizeAlarmLimits,
+  sanitizeDisplay,
 } from '../src/shared/vitals.js';
 
 describe('transition douce', () => {
@@ -38,6 +39,29 @@ describe('seuils d’alarme', () => {
     assert.equal(evaluateAlarms(vitals, base).text, '');
     const limits = sanitizeAlarmLimits({ ...DEFAULT_ALARM_LIMITS, fcHigh: 100 });
     assert.equal(evaluateAlarms(vitals, { ...base, limits }).text, 'FC haute');
+  });
+});
+
+describe('sanitizeDisplay', () => {
+  it('accepte une SpO₂ et une PNI valides, ou leur absence', () => {
+    const display = { spo2: 93, pressure: { sys: 110, dia: 70, time: '9:05' } };
+    assert.deepEqual(sanitizeDisplay(display), display);
+    assert.deepEqual(sanitizeDisplay({ spo2: null, pressure: null }), { spo2: null, pressure: null });
+  });
+
+  it('refuse le reste', () => {
+    for (const bad of [
+      null,
+      [],
+      {},
+      { spo2: 93.5, pressure: null },
+      { spo2: 120, pressure: null },
+      { spo2: 93 },
+      { spo2: 93, pressure: { sys: 110, dia: 70 } },
+      { spo2: 93, pressure: { sys: 110, dia: 70, time: '<b>' } },
+    ]) {
+      assert.equal(sanitizeDisplay(bad), null, JSON.stringify(bad));
+    }
   });
 });
 
@@ -124,6 +148,14 @@ describe('evaluateAlarms', () => {
       { ...base, ecgOn: false, spOn: false },
     );
     assert.equal(alarms.text, '');
+  });
+
+  it("prend le pouls de l'oxymètre quand l'ECG est débranché", () => {
+    const off = { ...base, ecgOn: false };
+    assert.equal(evaluateAlarms({ ...DEFAULT_VITALS, fc: 150 }, off).text, 'FC haute');
+    const tv = evaluateAlarms({ ...DEFAULT_VITALS, rhythm: 'TV', fc: 175 }, off);
+    assert.equal(tv.text, 'FC haute');
+    assert.equal(tv.critical, false);
   });
 
   it('utilise la dernière mesure PNI', () => {

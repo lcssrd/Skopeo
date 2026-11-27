@@ -300,7 +300,9 @@ body.scope-body {
 .value--fc {
   color: var(--teal);
 }
-.value--sp {
+.value--sp,
+.value--fc[data-source='sp'] {
+  /* Sans ECG, le pouls vient de l'oxymètre : il prend la couleur de la SpO₂. */
   color: var(--amber);
 }
 .value[data-off] {

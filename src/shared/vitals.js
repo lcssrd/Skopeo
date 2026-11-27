@@ -139,7 +139,9 @@ export function evaluateAlarms(vitals, { ecgOn, spOn, pressure, limits = DEFAULT
   const { rhythm, fc, spo2 } = vitals;
   const fcHigh = fc > limits.fcHigh;
   const fcLow = fc < limits.fcLow;
-  const fcAlarm = ecgOn && (rhythm === 'TV' || fcHigh || fcLow);
+  // Sans ECG, l'oxymètre fournit encore le pouls : seuils FC actifs, mais pas de détection de TV.
+  const fcMeasured = ecgOn || spOn;
+  const fcAlarm = (ecgOn && rhythm === 'TV') || (fcMeasured && (fcHigh || fcLow));
   const spAlarm = spOn && spo2 < limits.spo2Low;
   const sysLow = pressure !== null && pressure.sys < limits.sysLow;
   const sysHigh = pressure !== null && pressure.sys > limits.sysHigh;
@@ -150,11 +152,40 @@ export function evaluateAlarms(vitals, { ecgOn, spOn, pressure, limits = DEFAULT
   if (ecgOn && rhythm === 'TV') {
     text = 'TV';
     critical = true;
-  } else if (ecgOn && fcHigh) text = 'FC haute';
-  else if (ecgOn && fcLow) text = 'FC basse';
+  } else if (fcMeasured && fcHigh) text = 'FC haute';
+  else if (fcMeasured && fcLow) text = 'FC basse';
   else if (spAlarm) text = 'SpO₂ basse';
   else if (sysLow) text = 'PNI basse';
   else if (sysHigh) text = 'PNI haute';
 
-  return { text, critical, fcAlarm, fcCritical: fcAlarm && rhythm === 'TV', spAlarm, bpAlarm };
+  return {
+    text,
+    critical,
+    fcAlarm,
+    fcCritical: ecgOn && rhythm === 'TV',
+    spAlarm,
+    bpAlarm,
+  };
+}
+
+const CLOCK_PATTERN = /^\d{1,2}:\d{2}$/;
+
+function isIntIn(value, { min, max }) {
+  return Number.isInteger(value) && value >= min && value <= max;
+}
+
+/**
+ * Ce qu'affiche un Scope, renvoyé au Pilote : SpO₂ du moment (`null` si capteur
+ * débranché) et dernière mesure PNI (`null` si aucune). Renvoie `null` si invalide.
+ */
+export function sanitizeDisplay(raw) {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const { spo2, pressure } = raw;
+  if (spo2 !== null && !isIntIn(spo2, LIMITS.spo2)) return null;
+  if (pressure === null) return { spo2, pressure: null };
+  if (pressure === undefined || typeof pressure !== 'object' || Array.isArray(pressure)) return null;
+  const { sys, dia, time } = pressure;
+  if (!isIntIn(sys, LIMITS.sys) || !isIntIn(dia, LIMITS.dia)) return null;
+  if (typeof time !== 'string' || !CLOCK_PATTERN.test(time)) return null;
+  return { spo2, pressure: { sys, dia, time } };
 }
