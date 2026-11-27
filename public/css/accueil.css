@@ -461,39 +461,143 @@
   flex: none;
 }
 
-/* ——— Pied de page : les autres sites d'Eidos-Simul ——— */
-.home-foot {
-  display: flex;
-  flex-wrap: wrap;
+/* ——— Menu « Aussi sur Eidos-Simul » ———
+   Même dessin et mêmes mouvements que sur Eidos-Simul et Pharmaco. L'état ouvert
+   découle de aria-expanded (public/js/menu-sites.js ne change que cet attribut). */
+.menu-sites {
+  position: absolute;
+  top: max(clamp(12px, 2.4vh, 24px), env(safe-area-inset-top));
+  right: max(clamp(12px, 2.4vw, 24px), env(safe-area-inset-right));
+  z-index: 50;
+}
+/* Bouton : quatre pastilles aux couleurs des sites, qui pivotent en croix à l'ouverture. */
+.menu-sites-bouton {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 1.4vh, 12px) 18px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pill);
+  color: var(--placeholder);
+  cursor: pointer;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.home-foot__label {
-  margin: 0;
+.menu-sites-bouton:hover,
+.menu-sites-bouton[aria-expanded='true'] {
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.2);
+}
+.menu-sites-bouton:active {
+  transform: scale(0.92);
+}
+.menu-sites-bouton:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.menu-sites-points {
+  transform-origin: 12px 12px;
+  transition: transform 0.5s var(--ease-back);
+}
+.menu-sites-point {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 0.3s ease,
+    transform 0.45s var(--ease-back);
+}
+.menu-sites-bouton:hover .menu-sites-point--eidos,
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--eidos {
+  fill: #00a693;
+}
+.menu-sites-bouton:hover .menu-sites-point--scope,
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--scope {
+  fill: var(--coral);
+}
+.menu-sites-bouton:hover .menu-sites-point--pharma,
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--pharma {
+  fill: var(--blue);
+}
+.menu-sites-bouton:hover .menu-sites-point--reste,
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--reste {
+  fill: var(--mist);
+}
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-points {
+  transform: rotate(45deg);
+}
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point {
+  transform: scale(1.18);
+}
+
+/* Panneau : carte blanche à filet fin et ombre étagée, qui jaillit du bouton. */
+.menu-sites-panneau {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 14px;
+  border-radius: 30px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    0 2px 4px rgba(15, 23, 42, 0.04),
+    0 12px 28px -6px rgba(15, 23, 42, 0.14),
+    0 32px 64px -20px rgba(15, 23, 42, 0.2);
+  transform-origin: calc(100% - 26px) -8px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-10px) scale(0.86);
+  filter: blur(6px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.4, 0, 1, 1),
+    filter 0.2s ease,
+    visibility 0s linear 0.22s;
+}
+.menu-sites-bouton[aria-expanded='true'] + .menu-sites-panneau {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  transition:
+    opacity 0.25s ease,
+    transform 0.55s var(--ease-back),
+    filter 0.35s ease,
+    visibility 0s;
+}
+.menu-sites-titre {
+  margin: 0 0 2px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 15px;
+  gap: 10px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text-muted);
 }
-.home-foot__label::before {
+.menu-sites-titre::before {
   content: '';
-  width: 28px;
+  width: 24px;
   height: 2px;
   border-radius: 2px;
   background: linear-gradient(90deg, rgba(182, 189, 255, 0), var(--blue-soft));
 }
-.home-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-}
-.site-link {
+
+/* Pastille d'un site. --c : couleur du site */
+.pastille-site {
   --c: var(--blue);
-  --c-soft: rgba(72, 91, 255, 0.12);
+  --c-doux: rgba(72, 91, 255, 0.12);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -508,16 +612,19 @@
     transform 0.25s ease,
     box-shadow 0.25s ease;
 }
-.site-link:hover {
+.pastille-site:hover {
   color: var(--ink);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.2);
 }
-.site-link--pharma {
-  --c: var(--teal-ink);
-  --c-soft: rgba(51, 211, 212, 0.2);
+.pastille-site:focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: 3px;
 }
-.site-link__icon {
+.pastille-site--eidos {
+  --c: #00a693;
+  --c-doux: rgba(0, 166, 147, 0.14);
+}
+.pastille-site__icone {
   width: 40px;
   height: 40px;
   flex: none;
@@ -525,35 +632,77 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--c-soft);
+  background: var(--c-doux);
   color: var(--c);
 }
-.site-link__text {
+.pastille-site__texte {
   display: flex;
   flex-direction: column;
   gap: 3px;
   line-height: 1.1;
+  text-align: left;
 }
-.site-link__name {
+.pastille-site__nom {
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 600;
 }
-.site-link__sub {
+.pastille-site__sous-titre {
   font-size: 13px;
   font-weight: 400;
   color: var(--text-muted);
 }
-.site-link__go {
-  margin-left: 4px;
+.pastille-site__aller {
+  margin-left: auto;
+  padding-left: 4px;
+  flex: none;
   color: var(--placeholder);
   transition:
     transform 0.25s var(--ease-out),
     color 0.2s ease;
 }
-.site-link:hover .site-link__go {
+.pastille-site:hover .pastille-site__aller {
   color: var(--c);
   transform: translate(2px, -2px);
+}
+
+/* Entrée en cascade des éléments du panneau */
+.menu-sites-panneau .menu-sites-element {
+  opacity: 0;
+  transform: translateX(18px) scale(0.96);
+  transition:
+    opacity 0.15s ease,
+    transform 0.2s ease;
+}
+.menu-sites-panneau .pastille-site__icone {
+  transform: scale(0.4) rotate(-30deg);
+  transition: transform 0.2s ease;
+}
+.menu-sites-bouton[aria-expanded='true'] + .menu-sites-panneau .menu-sites-element {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  transition:
+    opacity 0.3s ease var(--d, 0s),
+    transform 0.6s var(--ease-back) var(--d, 0s);
+}
+.menu-sites-bouton[aria-expanded='true'] + .menu-sites-panneau .menu-sites-element:hover {
+  transform: translateY(-3px);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.menu-sites-bouton[aria-expanded='true'] + .menu-sites-panneau .pastille-site__icone {
+  transform: scale(1) rotate(0deg);
+  transition: transform 0.55s var(--ease-back) calc(var(--d, 0s) + 0.08s);
+}
+.menu-sites-element:nth-child(1) {
+  --d: 0.04s;
+}
+.menu-sites-element:nth-child(2) {
+  --d: 0.1s;
+}
+.menu-sites-element:nth-child(3) {
+  --d: 0.16s;
 }
 
 /* Tablette couchée peu haute : aperçus et liens plus compacts pour que tout tienne. */
@@ -563,17 +712,6 @@
   }
   .role-preview {
     height: clamp(80px, 18vh, 250px);
-  }
-  .site-link {
-    min-height: 44px;
-    padding: 4px 14px 4px 4px;
-  }
-  .site-link__icon {
-    width: 36px;
-    height: 36px;
-  }
-  .site-link__sub {
-    display: none;
   }
 }
 
@@ -595,12 +733,22 @@
     display: none;
   }
   .role-card,
-  .role-card:hover,
-  .site-link,
-  .site-link:hover,
-  .site-link__go,
-  .site-link:hover .site-link__go {
+  .role-card:hover {
     transition: none;
     transform: none;
+  }
+  /* Menu des sites : simple fondu, sans déplacement ni rebond */
+  .menu-sites-panneau,
+  .menu-sites-element,
+  .menu-sites-points,
+  .menu-sites-point,
+  .pastille-site,
+  .pastille-site__icone,
+  .pastille-site__aller {
+    transition:
+      opacity 0.15s ease,
+      visibility 0s !important;
+    transform: none !important;
+    filter: none !important;
   }
 }

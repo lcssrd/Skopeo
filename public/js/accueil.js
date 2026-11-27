@@ -2,6 +2,10 @@
 import { isValidCode } from './shared/vitals.js';
 import { storage } from './lib/storage.js';
 import { byId } from './lib/ui.js';
+import { initMenuSites } from './menu-sites.js';
+
+const menuSites = document.querySelector('[data-menu-sites]');
+if (menuSites) initMenuSites(menuSites);
 
 const input = byId('sync-code');
 const ok = byId('sync-ok');
