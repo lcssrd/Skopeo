@@ -2,21 +2,21 @@
    Tailles fluides en largeur ET en hauteur (vw / vh) : sur une tablette couchée,
    où la barre du navigateur laisse peu de hauteur, tout tient sur un écran. */
 .home {
-  padding: clamp(16px, 4vh, 64px) clamp(16px, 3vw, 24px);
-  padding-top: max(clamp(16px, 4vh, 64px), env(safe-area-inset-top));
-  padding-bottom: max(clamp(16px, 4vh, 64px), env(safe-area-inset-bottom));
+  padding: clamp(14px, 3.2vh, 56px) clamp(16px, 3vw, 24px);
+  padding-top: max(clamp(14px, 3.2vh, 56px), env(safe-area-inset-top));
+  padding-bottom: max(clamp(14px, 3.2vh, 56px), env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(16px, 4.2vh, 56px);
+  gap: clamp(14px, 3.2vh, 48px);
 }
 
 .home-head {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(4px, 1.2vh, 12px);
+  gap: clamp(2px, 0.8vh, 8px);
   text-align: center;
 }
 .home-title {
@@ -32,6 +32,44 @@
 .home-title--small {
   font-size: clamp(40px, 6vw, 64px);
   text-align: center;
+}
+/* Signature « par Eidos-Simul.fr », calée sous la fin du titre comme un logo. */
+.home-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.home-by {
+  /* Assez bas pour laisser passer la jambe du « p » de Skopéo. */
+  margin: clamp(10px, 2.2vh, 20px) 0.15em 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.62em;
+  font-size: clamp(13px, min(1.6vw, 2.3vh), 17px);
+  line-height: 1;
+  color: var(--text-muted);
+}
+.home-by::before {
+  content: '';
+  width: 2.4em;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(182, 189, 255, 0), var(--blue-soft));
+}
+.home-by__par {
+  font-size: 0.76em;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.home-by__name {
+  font-family: var(--font-display);
+  font-size: 1.12em;
+  font-weight: 600;
+  color: var(--ink);
+}
+.home-by__tld {
+  color: var(--blue);
 }
 .home-subtitle {
   margin: 0;
@@ -178,7 +216,7 @@
 }
 
 .role-preview {
-  height: clamp(110px, 30vh, 260px);
+  height: clamp(110px, 24vh, 250px);
   border-radius: clamp(18px, 5cqw, 26px);
 }
 
@@ -419,6 +457,122 @@
   flex: none;
 }
 
+/* ——— Pied de page : les autres sites d'Eidos-Simul ——— */
+.home-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.4vh, 12px) 18px;
+}
+.home-foot__label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.home-foot__label::before {
+  content: '';
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(182, 189, 255, 0), var(--blue-soft));
+}
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.site-link {
+  --c: var(--blue);
+  --c-soft: rgba(72, 91, 255, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 16px 6px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pill);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.site-link:hover {
+  color: var(--ink);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card);
+}
+.site-link--pharma {
+  --c: var(--teal-ink);
+  --c-soft: rgba(51, 211, 212, 0.2);
+}
+.site-link__icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-soft);
+  color: var(--c);
+}
+.site-link__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.1;
+}
+.site-link__name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+.site-link__sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.site-link__go {
+  margin-left: 4px;
+  color: var(--placeholder);
+  transition:
+    transform 0.25s var(--ease-out),
+    color 0.2s ease;
+}
+.site-link:hover .site-link__go {
+  color: var(--c);
+  transform: translate(2px, -2px);
+}
+
+/* Tablette couchée peu haute : aperçus et liens plus compacts pour que tout tienne. */
+@media (max-height: 560px) {
+  .home {
+    gap: 10px;
+  }
+  .role-preview {
+    height: clamp(80px, 18vh, 250px);
+  }
+  .site-link {
+    min-height: 44px;
+    padding: 4px 14px 4px 4px;
+  }
+  .site-link__icon {
+    width: 36px;
+    height: 36px;
+  }
+  .site-link__sub {
+    display: none;
+  }
+}
+
 /* ——— Téléphones ——— */
 @media (max-width: 480px) {
   .sync-input {
@@ -437,7 +591,11 @@
     display: none;
   }
   .role-card,
-  .role-card:hover {
+  .role-card:hover,
+  .site-link,
+  .site-link:hover,
+  .site-link__go,
+  .site-link:hover .site-link__go {
     transition: none;
     transform: none;
   }
