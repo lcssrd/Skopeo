@@ -244,7 +244,10 @@ const channel = openChannel({
     renderStatus();
   },
   onError(error) {
-    showNotice(error, { code: code ?? '', onRetry: () => channel.retry() });
+    // Code d'une autre séance ou inconnu : on l'oublie, pour que l'accueil propose
+    // aussitôt de créer une nouvelle séance (code vide).
+    if (error === 'pilot-taken' || error === 'unknown-code') storage.clearCode();
+    showNotice(error, { code: code ?? '', role: 'pilot', onRetry: () => channel.retry() });
     return true;
   },
 });

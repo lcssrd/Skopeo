@@ -8,6 +8,8 @@ function clock(start = 1_000_000) {
 }
 
 const client = (name) => ({ name });
+/** Jeton bien formé d'un Pilote qui recrée sa séance (code connu, session disparue). */
+const SEED = 'a'.repeat(43);
 
 function expectError(fn, code) {
   assert.throws(fn, (err) => err instanceof SessionError && err.code === code);
@@ -22,9 +24,17 @@ describe('SessionStore', () => {
     assert.equal(store.size, 1);
   });
 
-  it('crée une session avec le code demandé', () => {
+  it('refuse de créer une séance sur un code saisi au hasard', () => {
     const store = new SessionStore();
-    assert.equal(store.joinPilot(client('p'), { code: '4827' }).session.code, '4827');
+    expectError(() => store.joinPilot(client('p'), { code: '4827' }), 'unknown-code');
+    assert.equal(store.size, 0);
+  });
+
+  it('recrée la séance de son Pilote après un redémarrage (code + jeton)', () => {
+    const store = new SessionStore();
+    const { session, token } = store.joinPilot(client('p'), { code: '4827', token: SEED });
+    assert.equal(session.code, '4827');
+    assert.match(token, /^[A-Za-z0-9_-]{43}$/);
   });
 
   it('refuse un code mal formé', () => {
@@ -36,7 +46,7 @@ describe('SessionStore', () => {
   it('reprend la session avec le bon jeton et remplace l’ancienne connexion', () => {
     const store = new SessionStore();
     const first = client('p1');
-    const { token } = store.joinPilot(first, { code: '1111' });
+    const { token } = store.joinPilot(first, { code: '1111', token: SEED });
     const second = client('p2');
     const resumed = store.joinPilot(second, { code: '1111', token });
     assert.equal(resumed.replaced, first);
@@ -46,36 +56,35 @@ describe('SessionStore', () => {
     assert.equal(store.presence(resumed.session).pilot, true);
   });
 
-  it('refuse un second Pilote sans jeton tant que le premier est connecté', () => {
+  it('refuse un second Pilote sans le bon jeton', () => {
     const store = new SessionStore();
-    store.joinPilot(client('p1'), { code: '2222' });
+    store.joinPilot(client('p1'), { code: '2222', token: SEED });
     expectError(() => store.joinPilot(client('p2'), { code: '2222' }), 'pilot-taken');
     expectError(() => store.joinPilot(client('p3'), { code: '2222', token: 'x'.repeat(43) }), 'pilot-taken');
   });
 
-  it('laisse un délai de grâce au Pilote déconnecté, puis permet la reprise par un autre appareil', () => {
+  it('garde la séance à son Pilote, même déconnecté', () => {
     const time = clock();
-    const store = new SessionStore({ pilotGraceMs: 30_000, now: time.now });
+    const store = new SessionStore({ now: time.now });
     const p1 = client('p1');
-    const { token: oldToken } = store.joinPilot(p1, { code: '3333' });
+    const { token } = store.joinPilot(p1, { code: '3333', token: SEED });
     store.leave(p1);
-    expectError(() => store.joinPilot(client('p2'), { code: '3333' }), 'pilot-away');
-    time.advance(30_001);
-    const p2 = client('p2');
-    const claimed = store.joinPilot(p2, { code: '3333' });
-    assert.notEqual(claimed.token, oldToken, 'le jeton doit changer');
-    store.leave(p2);
-    time.advance(30_001);
-    // L'ancien jeton ne vaut plus rien : sans Pilote connecté, c'est une nouvelle reprise.
-    const p3 = client('p3');
-    assert.notEqual(store.joinPilot(p3, { code: '3333', token: oldToken }).token, oldToken);
+    // Un autre appareil qui saisit le même code est refusé, même longtemps après.
+    expectError(() => store.joinPilot(client('p2'), { code: '3333' }), 'pilot-taken');
+    time.advance(60 * 60_000);
+    expectError(() => store.joinPilot(client('p3'), { code: '3333' }), 'pilot-taken');
+    expectError(() => store.joinPilot(client('p4'), { code: '3333', token: SEED }), 'pilot-taken');
+    // Le Pilote d'origine, lui, reprend la main avec son jeton.
+    const back = client('p1-retour');
+    assert.equal(store.joinPilot(back, { code: '3333', token }).token, token);
+    assert.equal(store.roleOf(back), 'pilot');
   });
 
   it('réserve les modifications au Pilote et valide le contenu', () => {
     const store = new SessionStore();
     const pilot = client('p');
     const scope = client('s');
-    store.joinPilot(pilot, { code: '4444' });
+    store.joinPilot(pilot, { code: '4444', token: SEED });
     store.joinScope(scope, '4444');
     expectError(() => store.update(scope, { fc: 120 }), 'not-pilot');
     assert.equal(store.update(pilot, { fc: 'beaucoup' }), null);
@@ -85,7 +94,7 @@ describe('SessionStore', () => {
   it('refuse un Scope sur un code inconnu ou une session pleine', () => {
     const store = new SessionStore({ maxScopesPerSession: 1 });
     expectError(() => store.joinScope(client('s'), '5555'), 'unknown-code');
-    store.joinPilot(client('p'), { code: '5555' });
+    store.joinPilot(client('p'), { code: '5555', token: SEED });
     store.joinScope(client('s1'), '5555');
     expectError(() => store.joinScope(client('s2'), '5555'), 'session-full');
   });
@@ -93,7 +102,7 @@ describe('SessionStore', () => {
   it('interdit de rejoindre deux fois', () => {
     const store = new SessionStore();
     const c = client('c');
-    store.joinPilot(c, { code: '6666' });
+    store.joinPilot(c, { code: '6666', token: SEED });
     expectError(() => store.joinScope(c, '6666'), 'already-joined');
   });
 
@@ -108,9 +117,9 @@ describe('SessionStore', () => {
     const time = clock();
     const store = new SessionStore({ ttlMs: 60_000, now: time.now });
     const idle = client('idle');
-    store.joinPilot(idle, { code: '7777' });
+    store.joinPilot(idle, { code: '7777', token: SEED });
     store.leave(idle);
-    store.joinPilot(client('busy'), { code: '8888' });
+    store.joinPilot(client('busy'), { code: '8888', token: SEED });
     time.advance(60_001);
     assert.equal(store.sweep(), 1);
     assert.equal(store.has('7777'), false);
@@ -119,7 +128,7 @@ describe('SessionStore', () => {
 
   it('montre au Pilote la synthèse des écrans patients (Scope et Dinamap)', () => {
     const store = new SessionStore();
-    store.joinPilot(client('p'), { code: '5555' });
+    store.joinPilot(client('p'), { code: '5555', token: SEED });
     const scope = client('scope');
     const dinamap = client('dinamap');
     store.joinScope(scope, '5555');
@@ -146,7 +155,7 @@ describe('SessionStore', () => {
 
   it('ne signale pas de changement quand un écran muet se déconnecte', () => {
     const store = new SessionStore();
-    store.joinPilot(client('p'), { code: '6666' });
+    store.joinPilot(client('p'), { code: '6666', token: SEED });
     const quiet = client('quiet');
     store.joinScope(quiet, '6666');
     assert.equal(store.leave(quiet).displayChanged, false);

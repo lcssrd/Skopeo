@@ -106,6 +106,25 @@ describe('Temps réel', () => {
     p2.close();
   });
 
+  it('garde le code à son Pilote, même déconnecté', async () => {
+    const { client: p, joined } = await pilot();
+    p.close();
+    await p.closed;
+    const intruder = await connect(server);
+    intruder.send({ type: 'join', role: 'pilot', code: joined.code });
+    assert.deepEqual(await intruder.closed, { code: 4000, reason: 'pilot-taken' });
+
+    const back = await pilot(joined.code, joined.token);
+    assert.equal(back.joined.code, joined.code);
+    back.client.close();
+  });
+
+  it('refuse un Pilote qui saisit un code inconnu', async () => {
+    const intruder = await connect(server);
+    intruder.send({ type: 'join', role: 'pilot', code: '0000' });
+    assert.deepEqual(await intruder.closed, { code: 4000, reason: 'unknown-code' });
+  });
+
   it('ferme la connexion sur un message invalide', async () => {
     for (const payload of [
       'pas du json',

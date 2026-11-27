@@ -32,7 +32,7 @@ const SWEEP_MS = 60_000;
  */
 const JOIN_FAILURE_LIMIT = 60;
 const JOIN_FAILURE_WINDOW_MS = 5 * 60_000;
-const COUNTED_FAILURES = new Set(['unknown-code', 'pilot-taken', 'pilot-away', 'invalid-code']);
+const COUNTED_FAILURES = new Set(['unknown-code', 'pilot-taken', 'invalid-code']);
 
 function rejectUpgrade(socket, status) {
   if (socket.writable) {

@@ -50,20 +50,17 @@ export class SessionStore {
   #maxSessions;
   #maxScopes;
   #ttlMs;
-  #pilotGraceMs;
   #now;
 
   constructor({
     maxSessions = 1000,
     maxScopesPerSession = 40,
     ttlMs = 4 * 60 * 60 * 1000,
-    pilotGraceMs = 30_000,
     now = Date.now,
   } = {}) {
     this.#maxSessions = maxSessions;
     this.#maxScopes = maxScopesPerSession;
     this.#ttlMs = ttlMs;
-    this.#pilotGraceMs = pilotGraceMs;
     this.#now = now;
   }
 
@@ -76,12 +73,15 @@ export class SessionStore {
   }
 
   /**
-   * Rejoint (ou crée) une session en tant que Pilote.
+   * Rejoint (ou crée) une session en tant que Pilote. Un code n'a qu'un seul Pilote :
+   * l'appareil qui a créé la session et garde son jeton. Tout autre appareil est
+   * refusé, que ce Pilote soit connecté ou non.
    * - sans code : nouvelle session avec un code libre tiré au hasard ;
-   * - code libre : nouvelle session avec ce code ;
    * - code existant + jeton valide : reprise (l'ancienne connexion est remplacée) ;
-   * - code existant sans jeton valide : refusé si un Pilote est connecté ou vient
-   *   de se déconnecter, sinon la session change de Pilote (nouveau jeton).
+   * - code existant sans jeton valide : refusé (`pilot-taken`) ;
+   * - code inconnu + jeton : la session a disparu (redémarrage du serveur) et son
+   *   Pilote la recrée avec ce code ; sans jeton, refusé (`unknown-code`) : on ne crée
+   *   pas de séance sur un code saisi au hasard.
    */
   joinPilot(client, { code = null, token = null } = {}) {
     this.#assertNotMember(client);
@@ -95,21 +95,17 @@ export class SessionStore {
     let replaced = null;
 
     if (!session) {
+      if (code !== null && token === null) throw new SessionError('unknown-code');
       session = this.#create(code ?? this.#freeCode());
       issuedToken = this.#issueToken(session);
     } else if (token !== null && timingSafeEqual(hashToken(token), session.tokenHash)) {
       replaced = session.pilot;
       if (replaced) this.#membership.delete(replaced);
-    } else if (session.pilot) {
-      throw new SessionError('pilot-taken');
-    } else if (session.pilotLeftAt !== null && this.#now() - session.pilotLeftAt < this.#pilotGraceMs) {
-      throw new SessionError('pilot-away');
     } else {
-      issuedToken = this.#issueToken(session);
+      throw new SessionError('pilot-taken');
     }
 
     session.pilot = client;
-    session.pilotLeftAt = null;
     this.#touch(session);
     this.#membership.set(client, { session, role: 'pilot' });
     return { session, token: issuedToken, replaced };
@@ -140,7 +136,6 @@ export class SessionStore {
     let displayChanged = false;
     if (role === 'pilot' && session.pilot === client) {
       session.pilot = null;
-      session.pilotLeftAt = this.#now();
     } else {
       session.scopes.delete(client);
       if (session.reports.delete(client)) displayChanged = this.#refreshDisplay(session);
@@ -235,7 +230,6 @@ export class SessionStore {
       reports: new Map(),
       tokenHash: null,
       pilot: null,
-      pilotLeftAt: null,
       scopes: new Set(),
       lastActivity: this.#now(),
     };

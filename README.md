@@ -54,6 +54,12 @@ npm run dev          # http://127.0.0.1:3000, rechargement automatique
 Pour reprendre une session (après fermeture de l'onglet par exemple), saisir son code puis toucher
 **Pilote** depuis le même appareil.
 
+**Un seul Pilote par code** : seul l'appareil qui a créé la séance peut la piloter (il garde un
+jeton dans son navigateur). Un autre appareil qui saisit ce code et touche **Pilote** est refusé,
+même si le Pilote est déconnecté, et un code qui ne correspond à aucune séance ne crée rien. Si
+l'appareil du formateur perd son jeton (navigation privée fermée, données effacées), il crée une
+nouvelle séance (code vide) et les écrans patients rejoignent le nouveau code.
+
 ### Tester avec de vraies tablettes sur le réseau local
 
 ```sh
@@ -113,7 +119,10 @@ reconnectant et les Scopes le rejoignent). Le serveur doit tourner en **une seul
   muets, validation stricte de chaque message (types, bornes, clés autorisées).
 - **Rôles** : seul le Pilote peut modifier les constantes. Il est authentifié par un jeton aléatoire
   de 256 bits, stocké côté serveur sous forme d'empreinte SHA-256 et comparé en temps constant.
-  Un Scope ne reçoit jamais de jeton.
+  Une séance reste liée à ce jeton jusqu'à son expiration : aucun autre appareil ne peut la
+  reprendre, même quand le Pilote est déconnecté. Sans jeton, un code inconnu est refusé (une
+  séance disparue après un redémarrage n'est recréée que par son Pilote). Un Scope ne reçoit
+  jamais de jeton.
 - **Codes** : après 60 échecs en 5 minutes (code inconnu, Pilote occupé…), une adresse IP est
   bloquée temporairement, ce qui rend l'énumération des codes très lente. Les sessions vides
   expirent (`SESSION_TTL_MINUTES`) et leur nombre est plafonné (`MAX_SESSIONS`).

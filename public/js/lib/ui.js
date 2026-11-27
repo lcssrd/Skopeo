@@ -25,18 +25,22 @@ const ERRORS = {
       `Aucun Pilote n'utilise le code ${code}. Vérifiez le code affiché sur la tablette du formateur.`,
     retry: true,
   },
+  // Une séance n'a qu'un seul Pilote : l'appareil qui l'a créée.
   'pilot-taken': {
-    title: 'Code déjà piloté',
-    text: (code) => `Le code ${code} est déjà piloté depuis un autre appareil.`,
+    title: 'Séance déjà pilotée',
+    text: (code) =>
+      `La séance ${code} a déjà son Pilote : seul l'appareil qui l'a créée peut la piloter. ` +
+      "Pour piloter votre propre séance, laissez le code vide sur l'accueil.",
   },
-  'pilot-away': {
-    title: 'Pilote en reconnexion',
-    text: () => 'Le Pilote de ce code vient de se déconnecter. Réessayez dans quelques secondes.',
-    retry: true,
+  'pilot:unknown-code': {
+    title: 'Séance introuvable',
+    text: (code) =>
+      `Aucune séance n'utilise le code ${code}. ` +
+      "Pour créer une séance, laissez le code vide sur l'accueil et touchez Pilote.",
   },
   replaced: {
     title: 'Pilote ouvert ailleurs',
-    text: () => 'Ce Pilote a été rouvert dans un autre onglet ou sur un autre appareil.',
+    text: () => 'Ce Pilote a été rouvert dans un autre onglet de cet appareil.',
     retry: true,
   },
   'server-full': {
@@ -61,10 +65,13 @@ const ERRORS = {
   },
 };
 
-/** Ouvre la fenêtre d'information (élément <dialog id="notice">). */
-export function showNotice(error, { code = '', onRetry } = {}) {
+/**
+ * Ouvre la fenêtre d'information (élément <dialog id="notice">).
+ * `role` choisit un message propre à l'écran quand il en existe un (« pilot:… »).
+ */
+export function showNotice(error, { code = '', onRetry, role = null } = {}) {
   const dialog = byId('notice');
-  const info = ERRORS[error] ?? ERRORS.default;
+  const info = (role && ERRORS[`${role}:${error}`]) ?? ERRORS[error] ?? ERRORS.default;
   byId('notice-title').textContent = info.title;
   byId('notice-text').textContent = info.text(code);
   const retry = byId('notice-retry');
