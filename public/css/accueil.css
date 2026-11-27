@@ -464,11 +464,21 @@
 /* ——— Menu « Aussi sur Eidos-Simul » ———
    Même dessin et mêmes mouvements que sur Eidos-Simul et Pharmaco. L'état ouvert
    découle de aria-expanded (public/js/menu-sites.js ne change que cet attribut). */
+/* Comme sur Pharmaco : collé en haut, son bord droit aligné sur celui des cartes
+   (rangée de 1240 px au plus, centrée dans la marge de .home). */
+.home {
+  position: relative;
+}
 .menu-sites {
   position: absolute;
-  top: max(clamp(12px, 2.4vh, 24px), env(safe-area-inset-top));
-  right: max(clamp(12px, 2.4vw, 24px), env(safe-area-inset-right));
+  top: max(16px, env(safe-area-inset-top));
+  right: max(clamp(16px, 3vw, 24px), calc((100% - 1240px) / 2), env(safe-area-inset-right));
   z-index: 50;
+}
+@media (max-width: 639px) {
+  .menu-sites {
+    top: max(12px, env(safe-area-inset-top));
+  }
 }
 /* Bouton : quatre pastilles aux couleurs des sites, qui pivotent en croix à l'ouverture. */
 .menu-sites-bouton {
