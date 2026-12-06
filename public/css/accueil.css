@@ -521,21 +521,23 @@
     fill 0.3s ease,
     transform 0.45s var(--ease-back);
 }
+/* Couleur de chaque site, la même dans le menu des 4 sites (06/12) : Eidos sarcelle,
+   Skopéo bleu, Pharmaco orange oklch(0.65 0.17 50), Praxis framboise */
 .menu-sites-bouton:hover .menu-sites-point--eidos,
 .menu-sites-bouton[aria-expanded='true'] .menu-sites-point--eidos {
   fill: #00a693;
 }
 .menu-sites-bouton:hover .menu-sites-point--scope,
 .menu-sites-bouton[aria-expanded='true'] .menu-sites-point--scope {
-  fill: var(--coral);
+  fill: var(--blue);
 }
 .menu-sites-bouton:hover .menu-sites-point--pharma,
 .menu-sites-bouton[aria-expanded='true'] .menu-sites-point--pharma {
-  fill: var(--blue);
+  fill: #de6907;
 }
-.menu-sites-bouton:hover .menu-sites-point--reste,
-.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--reste {
-  fill: var(--mist);
+.menu-sites-bouton:hover .menu-sites-point--praxis,
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--praxis {
+  fill: #ce2a81;
 }
 .menu-sites-bouton[aria-expanded='true'] .menu-sites-points {
   transform: rotate(45deg);
@@ -633,6 +635,10 @@
 .pastille-site--eidos {
   --c: #00a693;
   --c-doux: rgba(0, 166, 147, 0.14);
+}
+.pastille-site--pharma {
+  --c: #de6907;
+  --c-doux: rgba(222, 105, 7, 0.14);
 }
 .pastille-site__icone {
   width: 40px;
