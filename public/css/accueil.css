@@ -744,6 +744,153 @@
   }
 }
 
+/* ——— Entrée de l'accueil ———
+   Seulement à la première ouverture dans l'onglet : la classe .entree est posée par
+   public/js/entree-accueil.js avant le premier affichage. Même base que Praxis et
+   Pharmaco : chaque bloc monte de 18 px en fondu, 0,8 s, courbe var(--ease-out), l'un
+   après l'autre. Puis les trois appareils s'allument : les curseurs du Pilote glissent
+   jusqu'à leur valeur, le Scope trace sa première courbe, le Dinamap fait le test de son
+   afficheur comme l'appareil à la mise sous tension. Mode « backwards » partout : une
+   fois finie, l'animation ne retient rien et le survol des cartes reste libre. */
+@media (prefers-reduced-motion: no-preference) {
+  .entree .home-title,
+  .entree .home-by,
+  .entree .home-subtitle,
+  .entree .sync,
+  .entree .role-card {
+    animation: home-monte 0.8s var(--ease-out) var(--entree-d, 0s) backwards;
+  }
+  .entree .home-by {
+    --entree-d: 0.08s;
+  }
+  .entree .home-subtitle {
+    --entree-d: 0.16s;
+  }
+  .entree .sync {
+    --entree-d: 0.24s;
+  }
+  .entree #go-pilot {
+    --entree-d: 0.32s;
+  }
+  .entree #go-scope {
+    --entree-d: 0.4s;
+  }
+  .entree #go-dinamap {
+    --entree-d: 0.48s;
+  }
+  /* Le trait de la signature se dessine vers « par », comme sur Pharmaco. */
+  .entree .home-by::before {
+    transform-origin: right center;
+    animation: home-trait 0.7s var(--ease-out) 0.45s backwards;
+  }
+  .entree .menu-sites-bouton {
+    animation: home-fondu 0.6s ease 0.55s backwards;
+  }
+
+  /* Pilote : chaque curseur glisse de zéro jusqu'à sa valeur. */
+  .entree .mini-slider__fill {
+    animation: home-jauge 1s var(--ease-out) var(--curseur-d) backwards;
+  }
+  .entree .mini-slider__thumb {
+    animation: home-curseur 1s var(--ease-out) var(--curseur-d) backwards;
+  }
+  .entree .mini-slider--fc {
+    --curseur-d: 0.7s;
+  }
+  .entree .mini-slider--sp {
+    --curseur-d: 0.78s;
+  }
+  .entree .mini-slider--bp {
+    --curseur-d: 0.86s;
+  }
+
+  /* Scope : l'écran trace sa première courbe de gauche à droite, les valeurs
+     s'affichent, puis le balayage habituel prend le relais. */
+  .entree .preview-traces {
+    animation: home-trace 1.4s var(--ease-out) 0.8s backwards;
+  }
+  .entree .preview-sweep {
+    animation-delay: 2.2s;
+    animation-fill-mode: backwards;
+  }
+  .entree .preview-values__fc {
+    animation: home-fondu 0.5s ease 1.25s backwards;
+  }
+  .entree .preview-values__sp {
+    animation: home-fondu 0.5s ease 1.4s backwards;
+  }
+
+  /* Dinamap : tous les segments s'allument, s'éteignent, puis les valeurs paraissent. */
+  .entree .dinamap-preview polygon {
+    animation: home-afficheur 0.85s linear 0.95s backwards;
+  }
+}
+
+/* Mouvement réduit : un simple fondu, sans déplacement ni clignotement. */
+@media (prefers-reduced-motion: reduce) {
+  .entree .home-head,
+  .entree .sync,
+  .entree .roles,
+  .entree .menu-sites-bouton {
+    animation: home-fondu 0.4s ease var(--entree-d, 0s) backwards;
+  }
+  .entree .sync {
+    --entree-d: 0.08s;
+  }
+  .entree .roles {
+    --entree-d: 0.16s;
+  }
+}
+
+@keyframes home-monte {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes home-fondu {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes home-trait {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes home-jauge {
+  from {
+    width: 0;
+  }
+}
+@keyframes home-curseur {
+  from {
+    left: 0;
+  }
+}
+@keyframes home-trace {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* Écran éteint, tous les segments allumés, éteint, puis la valeur de chaque segment. */
+@keyframes home-afficheur {
+  0% {
+    fill: rgba(199, 213, 224, 0.07);
+  }
+  4%,
+  45% {
+    fill: rgba(232, 238, 247, 0.9);
+  }
+  51%,
+  64% {
+    fill: rgba(199, 213, 224, 0.07);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .preview-sweep {
     display: none;
