@@ -745,7 +745,7 @@
 }
 
 /* ——— Entrée de l'accueil ———
-   Seulement à la première ouverture dans l'onglet : la classe .entree est posée par
+   À chaque affichage de l'accueil, retour compris : la classe .entree est posée par
    public/js/entree-accueil.js avant le premier affichage. Même base que Praxis et
    Pharmaco : chaque bloc monte de 18 px en fondu, 0,8 s, courbe var(--ease-out), l'un
    après l'autre. Puis les trois appareils s'allument : les curseurs du Pilote glissent
