@@ -721,6 +721,72 @@
   --d: 0.16s;
 }
 
+/* ——— Lien « Tutoriel » ———
+   En haut à gauche, en miroir du menu des sites : son bord gauche aligné sur celui des
+   cartes. Sur téléphone, l'icône seule (le texte reste lu par les lecteurs d'écran). */
+.home-tuto {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(clamp(16px, 3vw, 24px), calc((100% - 1240px) / 2), env(safe-area-inset-left));
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px 0 13px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pill);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.home-tuto svg {
+  color: var(--blue);
+  transition: transform 0.45s var(--ease-back);
+}
+.home-tuto:hover {
+  color: var(--ink);
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.2);
+}
+.home-tuto:hover svg {
+  transform: rotate(-8deg) scale(1.12);
+}
+.home-tuto:active {
+  transform: scale(0.94);
+}
+.home-tuto:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+/* Le mot « Tutoriel » devient le titre de la page à l'ouverture. */
+@media (min-width: 640px) {
+  .home-tuto__text {
+    view-transition-name: tuto-title;
+  }
+}
+@media (max-width: 639px) {
+  .home-tuto {
+    top: max(12px, env(safe-area-inset-top));
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .home-tuto__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
 /* Tablette couchée peu haute : aperçus et liens plus compacts pour que tout tienne. */
 @media (max-height: 560px) {
   .home {
@@ -783,7 +849,8 @@
     transform-origin: right center;
     animation: home-trait 0.7s var(--ease-out) 0.45s backwards;
   }
-  .entree .menu-sites-bouton {
+  .entree .menu-sites-bouton,
+  .entree .home-tuto {
     animation: home-fondu 0.6s ease 0.55s backwards;
   }
 
@@ -831,7 +898,8 @@
   .entree .home-head,
   .entree .sync,
   .entree .roles,
-  .entree .menu-sites-bouton {
+  .entree .menu-sites-bouton,
+  .entree .home-tuto {
     animation: home-fondu 0.4s ease var(--entree-d, 0s) backwards;
   }
   .entree .sync {
@@ -896,7 +964,9 @@
     display: none;
   }
   .role-card,
-  .role-card:hover {
+  .role-card:hover,
+  .home-tuto,
+  .home-tuto svg {
     transition: none;
     transform: none;
   }

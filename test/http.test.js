@@ -16,6 +16,7 @@ describe('HTTP', () => {
     ['/pilote', 'Pilote'],
     ['/scope', 'Scope'],
     ['/dinamap', 'Dinamap'],
+    ['/tutoriel', 'Tutoriel'],
   ]) {
     it(`sert la page ${path}`, async () => {
       const res = await get(path);
@@ -63,6 +64,7 @@ describe('HTTP', () => {
       ['/fonts/inter-v20-latin-regular.woff2', /font\/woff2/],
       ['/manifest.webmanifest', /manifest\+json/],
       ['/audio/brassard.mp3', /audio\/mpeg/],
+      ['/img/tutoriel/scope.webp', /image\/webp/],
     ]) {
       const res = await get(path);
       assert.equal(res.status, 200, path);

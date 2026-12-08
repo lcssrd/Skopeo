@@ -17,7 +17,7 @@ export default [
     },
   },
   {
-    files: ['src/**/*.js', 'test/**/*.js', '*.config.js'],
+    files: ['src/**/*.js', 'test/**/*.js', 'scripts/**/*.js', '*.config.js'],
     ignores: ['src/shared/**'],
     languageOptions: { globals: globals.node },
   },

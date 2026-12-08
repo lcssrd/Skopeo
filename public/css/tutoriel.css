@@ -1,0 +1,343 @@
+/* ——— Tutoriel ———
+   Une carte par étape : la consigne à gauche, la capture d'écran à droite (l'une sous
+   l'autre sur tablette debout et téléphone). Les pastilles numérotées de la légende
+   reprennent celles posées sur les captures (scripts/captures-tutoriel.js). */
+.tuto {
+  padding: clamp(12px, 3vh, 32px) clamp(16px, 3vw, 40px) clamp(32px, 6vh, 64px);
+  padding-top: max(clamp(12px, 3vh, 32px), env(safe-area-inset-top));
+  padding-bottom: max(clamp(32px, 6vh, 64px), env(safe-area-inset-bottom));
+}
+.tuto-inner {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 5vh, 56px);
+}
+
+/* En-tête : retour et titre, comme sur le Pilote. */
+.tuto-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.tuto-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, min(7vh, 8vw), 59px);
+  line-height: 0.9;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  /* Le lien « Tutoriel » de l'accueil devient le titre de la page. */
+  view-transition-name: tuto-title;
+}
+.tuto-head {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: calc(-1 * clamp(8px, 2vh, 24px));
+}
+.tuto-intro {
+  margin: 0;
+  max-width: 46ch;
+  font-size: clamp(18px, 2.2vw, 22px);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.tuto-intro strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Sommaire : pastilles qui mènent aux étapes. */
+.tuto-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tuto-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pill);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    color 0.2s ease,
+    box-shadow 0.25s ease;
+}
+.tuto-nav a:hover {
+  color: var(--blue);
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.2);
+}
+
+/* Parties */
+.tuto-part {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 3vh, 28px);
+  scroll-margin-top: 16px;
+}
+.tuto-part__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.4vw, 36px);
+  line-height: 1;
+  font-weight: 600;
+}
+.tuto-part__title::before {
+  content: '';
+  width: 32px;
+  height: 3px;
+  flex: none;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(182, 189, 255, 0), var(--blue));
+}
+
+/* Étapes */
+.tuto-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 3vh, 32px);
+}
+.tuto-step {
+  min-width: 0;
+  padding: clamp(16px, 2.4vw, 28px);
+  display: grid;
+  gap: clamp(18px, 2.4vw, 36px);
+  background: var(--surface);
+  border-radius: clamp(30px, 4vw, 46px);
+  box-shadow: var(--shadow-card);
+  scroll-margin-top: 16px;
+}
+@media (min-width: 880px) {
+  .tuto-step {
+    grid-template-columns: minmax(270px, 1fr) minmax(0, 1.9fr);
+    align-items: center;
+  }
+}
+.tuto-step__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(4px, 1vw, 12px);
+}
+.tuto-step__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.tuto-step__num {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue);
+  box-shadow: var(--shadow-blue);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--surface);
+}
+.tuto-step__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.8vw, 34px);
+  line-height: 1;
+  font-weight: 600;
+}
+
+/* Quelle tablette : formateur (bleu) ou patient (sarcelle). */
+.tuto-who {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.tuto-who--pilote {
+  background: rgba(72, 91, 255, 0.1);
+  color: var(--blue);
+}
+.tuto-who--patient {
+  background: rgba(34, 162, 163, 0.13);
+  color: var(--teal-ink);
+}
+
+/* Légende : une pastille par repère de la capture. */
+.tuto-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tuto-legend li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: clamp(17px, 1.6vw, 19px);
+  line-height: 1.35;
+}
+.tuto-legend strong {
+  font-weight: 600;
+}
+.tuto-mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  margin-top: -2px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue);
+  box-shadow: 0 2px 8px rgba(6, 18, 46, 0.3);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--surface);
+}
+.tuto-note {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: var(--preview);
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* Capture : dans un cadre sombre, comme l'écran d'une tablette. */
+.tuto-shot {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(6px, 0.9vw, 12px);
+  border-radius: clamp(20px, 2.6vw, 32px);
+  background: var(--ink);
+  box-shadow: 0 14px 32px -14px rgba(6, 18, 46, 0.5);
+}
+.tuto-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(12px, 1.8vw, 22px);
+  background: var(--preview);
+}
+
+/* Bon à savoir */
+.tuto-tips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: clamp(14px, 2vw, 24px);
+}
+.tuto-tip {
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  border-radius: var(--radius-tile);
+  box-shadow: var(--shadow-pill);
+}
+.tuto-tip__icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(72, 91, 255, 0.1);
+  color: var(--blue);
+}
+.tuto-tip__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.tuto-tip p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.tuto-tip strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tuto-end {
+  display: flex;
+  justify-content: center;
+}
+
+/* Les cartes montent doucement à leur arrivée à l'écran (navigateurs compatibles). */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .tuto-step,
+    .tuto-tip {
+      animation: tuto-monte linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@keyframes tuto-monte {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+/* Impression : une notice papier sans ombres ni navigation. */
+@media print {
+  .page-light {
+    background: none;
+  }
+  .tuto-top .back-btn,
+  .tuto-nav,
+  .tuto-end {
+    display: none;
+  }
+  .tuto-step,
+  .tuto-tip {
+    box-shadow: none;
+    border: 1px solid var(--track);
+    break-inside: avoid;
+    animation: none;
+  }
+  .tuto-shot {
+    box-shadow: none;
+  }
+}

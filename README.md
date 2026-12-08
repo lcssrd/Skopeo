@@ -37,6 +37,9 @@ Parkinsans pour les titres, Inter pour le texte (`public/fonts/`).
 
 Les deux écrans sont reliés par un **code de synchronisation à 4 chiffres**.
 
+Un **tutoriel** illustré (`/tutoriel`, lien en haut à gauche de l'accueil) explique la prise en
+main étape par étape, captures d'écran à l'appui.
+
 ## Démarrage rapide
 
 Prérequis : Node.js 24 ou plus (26 LTS recommandé, voir `.nvmrc`).
@@ -71,14 +74,15 @@ pas d'empêcher la mise en veille de l'écran : en salle, préférer un déploie
 
 ## Scripts
 
-| Commande         | Rôle                                         |
-| ---------------- | -------------------------------------------- |
-| `npm start`      | Démarre le serveur                           |
-| `npm run dev`    | Démarre en surveillant les fichiers (`.env`) |
-| `npm test`       | Tests (`node --test`)                        |
-| `npm run lint`   | ESLint                                       |
-| `npm run format` | Prettier                                     |
-| `npm run check`  | Lint + format + tests                        |
+| Commande           | Rôle                                             |
+| ------------------ | ------------------------------------------------ |
+| `npm start`        | Démarre le serveur                               |
+| `npm run dev`      | Démarre en surveillant les fichiers (`.env`)     |
+| `npm test`         | Tests (`node --test`)                            |
+| `npm run lint`     | ESLint                                           |
+| `npm run format`   | Prettier                                         |
+| `npm run check`    | Lint + format + tests                            |
+| `npm run captures` | Refait les captures du tutoriel (Chrome ou Edge) |
 
 ## Mise en production
 
@@ -145,7 +149,7 @@ src/
   realtime/limits.js    limiteurs de débit
   shared/vitals.js      constantes et validation, partagées avec le navigateur
   shared/dinamap.js     réglages, menu et alarmes du moniteur Dinamap
-views/                  pages HTML (Accueil, Pilote, Scope, Dinamap, 404)
+views/                  pages HTML (Accueil, Pilote, Scope, Dinamap, Tutoriel, 404)
 public/
   css/                  jetons du design « Vibrance Clear » + styles par page
   js/                   modules ES (sans étape de compilation)
@@ -155,6 +159,9 @@ public/
     lib/sounds.js       alarmes, carillon de fin de mesure, bip de pouls (Web Audio)
     lib/segments.js     afficheurs à 7 segments du Dinamap (SVG)
   audio/, fonts/        sons du Dinamap, polices d'Eidos
+  img/tutoriel/         captures annotées du tutoriel
+scripts/
+  captures-tutoriel.js  refait ces captures : séance jouée dans Chrome sans fenêtre
 test/                   tests unitaires, HTTP et WebSocket
 ```
 

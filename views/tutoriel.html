@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Tutoriel de Skopéo : lancer une séance de simulation avec le Pilote, le Scope et le Dinamap, étape par étape."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light" />
+    <title>Tutoriel — Skopéo</title>
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link
+      rel="preload"
+      href="/fonts/inter-v20-latin-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script src="/js/page-transition.js"></script>
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/tutoriel.css" />
+  </head>
+  <body>
+    <main class="page-light tuto">
+      <div class="tuto-inner">
+        <header class="tuto-top">
+          <a href="/" class="back-btn" aria-label="Retour à l'accueil">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+          </a>
+          <h1 class="tuto-title">Tutoriel</h1>
+        </header>
+
+        <div class="tuto-head">
+          <p class="tuto-intro">
+            Il vous faut <strong>deux tablettes</strong> connectées à Internet : une pour le
+            <strong>formateur</strong>, une pour le <strong>patient</strong>.
+          </p>
+          <nav class="tuto-nav" aria-label="Sommaire">
+            <a href="#demarrer">Démarrer</a>
+            <a href="#pilote">Pilote</a>
+            <a href="#scope">Scope</a>
+            <a href="#dinamap">Dinamap</a>
+            <a href="#astuces">Bon à savoir</a>
+          </nav>
+        </div>
+
+        <section class="tuto-part" id="demarrer" aria-labelledby="titre-demarrer">
+          <h2 class="tuto-part__title" id="titre-demarrer">Démarrer une séance</h2>
+          <ol class="tuto-steps">
+            <li class="tuto-step">
+              <div class="tuto-step__text">
+                <div class="tuto-step__head">
+                  <span class="tuto-step__num" aria-hidden="true">1</span>
+                  <h3 class="tuto-step__title">Ouvrir le Pilote</h3>
+                </div>
+                <p class="tuto-who tuto-who--pilote">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M11 16h2"></path></svg>
+                  Tablette formateur
+                </p>
+                <ul class="tuto-legend">
+                  <li><span class="tuto-mark" aria-hidden="true">1</span><span>Laissez le code <strong>vide</strong>.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">2</span><span>Touchez <strong>Pilote</strong>.</span></li>
+                </ul>
+              </div>
+              <figure class="tuto-shot">
+                <img
+                  src="/img/tutoriel/accueil-pilote.webp"
+                  width="1920"
+                  height="1200"
+                  alt="Accueil de Skopéo : le champ « Code de synchronisation » vide (repère 1) et la carte Pilote (repère 2)."
+                />
+              </figure>
+            </li>
+
+            <li class="tuto-step">
+              <div class="tuto-step__text">
+                <div class="tuto-step__head">
+                  <span class="tuto-step__num" aria-hidden="true">2</span>
+                  <h3 class="tuto-step__title">Noter le code</h3>
+                </div>
+                <p class="tuto-who tuto-who--pilote">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M11 16h2"></path></svg>
+                  Tablette formateur
+                </p>
+                <ul class="tuto-legend">
+                  <li><span class="tuto-mark" aria-hidden="true">1</span><span>Le <strong>code à 4 chiffres</strong> de la séance s'affiche ici.</span></li>
+                </ul>
+                <p class="tuto-note">Gardez le Pilote ouvert pendant toute la séance.</p>
+              </div>
+              <figure class="tuto-shot">
+                <img
+                  src="/img/tutoriel/pilote-code.webp"
+                  width="1920"
+                  height="1200"
+                  alt="Écran Pilote : le code de la séance est affiché en haut, à côté de « Aucun écran connecté » (repère 1)."
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </li>
+
+            <li class="tuto-step">
+              <div class="tuto-step__text">
+                <div class="tuto-step__head">
+                  <span class="tuto-step__num" aria-hidden="true">3</span>
+                  <h3 class="tuto-step__title">Rejoindre la séance</h3>
+                </div>
+                <p class="tuto-who tuto-who--patient">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M11 16h2"></path></svg>
+                  Tablette patient
+                </p>
+                <ul class="tuto-legend">
+                  <li><span class="tuto-mark" aria-hidden="true">1</span><span>Saisissez le <strong>code du Pilote</strong>.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">2</span><span>Touchez <strong>Scope</strong> ou <strong>Dinamap</strong>.</span></li>
+                </ul>
+                <p class="tuto-note">Plusieurs tablettes peuvent rejoindre le même code.</p>
+              </div>
+              <figure class="tuto-shot">
+                <img
+                  src="/img/tutoriel/accueil-patient.webp"
+                  width="1920"
+                  height="1200"
+                  alt="Accueil de Skopéo sur la tablette patient : le code saisi (repère 1) et les cartes Scope et Dinamap (repère 2)."
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </li>
+          </ol>
+        </section>
+
+        <section class="tuto-part" aria-labelledby="titre-seance">
+          <h2 class="tuto-part__title" id="titre-seance">Pendant la séance</h2>
+          <ol class="tuto-steps" start="4">
+            <li class="tuto-step" id="pilote">
+              <div class="tuto-step__text">
+                <div class="tuto-step__head">
+                  <span class="tuto-step__num" aria-hidden="true">4</span>
+                  <h3 class="tuto-step__title">Régler les constantes</h3>
+                </div>
+                <p class="tuto-who tuto-who--pilote">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M11 16h2"></path></svg>
+                  Tablette formateur
+                </p>
+                <ul class="tuto-legend">
+                  <li><span class="tuto-mark" aria-hidden="true">1</span><span>Choisissez le <strong>rythme</strong>.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">2</span><span>Réglez la <strong>fréquence</strong> : <strong>−</strong> / <strong>+</strong> ou le curseur.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">3</span><span>Réglez la <strong>saturation</strong>.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">4</span><span>Réglez la <strong>tension</strong>.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">5</span><span><strong>Transition douce</strong> : les valeurs changent peu à peu.</span></li>
+                </ul>
+                <p class="tuto-note">Chaque réglage apparaît aussitôt sur l'écran patient. Appui long sur − / + pour aller vite.</p>
+              </div>
+              <figure class="tuto-shot">
+                <img
+                  src="/img/tutoriel/pilote-reglages.webp"
+                  width="1920"
+                  height="1200"
+                  alt="Écran Pilote : choix du rythme (1), fréquence cardiaque (2), saturation (3), tension (4) et interrupteur Transition douce (5)."
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </li>
+
+            <li class="tuto-step" id="scope">
+              <div class="tuto-step__text">
+                <div class="tuto-step__head">
+                  <span class="tuto-step__num" aria-hidden="true">5</span>
+                  <h3 class="tuto-step__title">Le Scope</h3>
+                </div>
+                <p class="tuto-who tuto-who--patient">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M11 16h2"></path></svg>
+                  Tablette patient
+                </p>
+                <ul class="tuto-legend">
+                  <li><span class="tuto-mark" aria-hidden="true">1</span><span><strong>Silence</strong> : coupe le son des alarmes.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">2</span><span><strong>Alarmes</strong> : règle les seuils.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">3</span><span><strong>On / Off</strong> : débranche ou rebranche un capteur.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">4</span><span><strong>Start</strong> : mesure la tension.</span></li>
+                </ul>
+              </div>
+              <figure class="tuto-shot">
+                <img
+                  src="/img/tutoriel/scope.webp"
+                  width="1920"
+                  height="1200"
+                  alt="Écran Scope : boutons Silence (1) et Alarmes (2) en haut, interrupteurs On/Off des capteurs ECG et SpO₂ (3), bouton Start de la mesure de tension (4)."
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </li>
+
+            <li class="tuto-step" id="dinamap">
+              <div class="tuto-step__text">
+                <div class="tuto-step__head">
+                  <span class="tuto-step__num" aria-hidden="true">6</span>
+                  <h3 class="tuto-step__title">Le Dinamap</h3>
+                </div>
+                <p class="tuto-who tuto-who--patient">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M11 16h2"></path></svg>
+                  Tablette patient
+                </p>
+                <ul class="tuto-legend">
+                  <li><span class="tuto-mark" aria-hidden="true">1</span><span><strong>SpO₂</strong> : branche le capteur de saturation.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">2</span><span><strong>PNI</strong> : mesure la tension.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">3</span><span><strong>Cycle</strong> : mesure automatique, toutes les 1 à 60 min.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">4</span><span><strong>Silence</strong> : coupe les alarmes et le bip.</span></li>
+                  <li><span class="tuto-mark" aria-hidden="true">5</span><span><strong>Menu</strong> : seuils et réglages, avec + / −.</span></li>
+                </ul>
+              </div>
+              <figure class="tuto-shot">
+                <img
+                  src="/img/tutoriel/dinamap.webp"
+                  width="1920"
+                  height="1200"
+                  alt="Écran Dinamap : touches SpO₂ (1), PNI (2) et Cycle (3) à droite, Silence (4) et Menu (5) à gauche, autour des afficheurs de tension, pouls et saturation."
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </li>
+          </ol>
+        </section>
+
+        <section class="tuto-part" id="astuces" aria-labelledby="titre-astuces">
+          <h2 class="tuto-part__title" id="titre-astuces">Bon à savoir</h2>
+          <ul class="tuto-tips">
+            <li class="tuto-tip">
+              <span class="tuto-tip__icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"></path><path d="M20 9V4h-5"></path><path d="M4 15v5h5"></path><path d="M20 15v5h-5"></path></svg>
+              </span>
+              <h3 class="tuto-tip__title">Plein écran</h3>
+              <p>Touchez le bouton en haut à droite de l'écran pour masquer la barre du navigateur.</p>
+            </li>
+            <li class="tuto-tip">
+              <span class="tuto-tip__icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3.5L12 18V6L7.5 10z"></path><path d="M16 9a4 4 0 0 1 0 6"></path><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"></path></svg>
+              </span>
+              <h3 class="tuto-tip__title">Le son</h3>
+              <p>Touchez l'écran patient une fois : le navigateur active alors les alarmes sonores.</p>
+            </li>
+            <li class="tuto-tip">
+              <span class="tuto-tip__icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"></path><path d="M4 4v4.5h4.5"></path></svg>
+              </span>
+              <h3 class="tuto-tip__title">Reprendre une séance</h3>
+              <p>Sur la même tablette formateur, saisissez le code puis touchez <strong>Pilote</strong>.</p>
+            </li>
+            <li class="tuto-tip">
+              <span class="tuto-tip__icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg>
+              </span>
+              <h3 class="tuto-tip__title">Un seul Pilote</h3>
+              <p>Seule la tablette qui a créé la séance peut la piloter.</p>
+            </li>
+          </ul>
+        </section>
+
+        <div class="tuto-end">
+          <a class="btn" href="/">C'est parti</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
