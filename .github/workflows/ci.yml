@@ -1,0 +1,42 @@
+# Garde-fou avant toute mise en production (décision du Board du 08/12/2026) :
+# `main` (scope.eidos-simul.fr) n'avance que si la CI de `beta` est verte
+# et après le test de Lucas sur `beta`.
+#   1. ESLint, Prettier et tests node:test (`npm run check`)
+#   2. npm audit : 0 vulnérabilité attendue
+# Ce workflow ne déploie rien.
+name: CI — Contrôles
+
+on:
+  push:
+    branches: [main, beta]
+  pull_request:
+    branches: [main, beta]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, format, tests & audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Le runner est en UTC : les tests y tournent hors fuseau Europe/Paris.
+      - name: Lint, format & tests
+        run: npm run check
+
+      - name: Audit des dépendances
+        run: npm audit
