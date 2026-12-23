@@ -522,8 +522,7 @@
     transform 0.45s var(--ease-back);
 }
 /* Couleur de chaque site, la même dans tous les menus (06/12) : Eidos sarcelle, Skopéo bleu,
-   Pharmaco orange oklch(0.65 0.17 50), Praxis framboise ; au centre, La chambre des erreurs
-   bleu nuit (23/12) */
+   Pharmaco orange oklch(0.65 0.17 50), La chambre des erreurs bleu nuit (23/12) */
 .menu-sites-bouton:hover .menu-sites-point--eidos,
 .menu-sites-bouton[aria-expanded='true'] .menu-sites-point--eidos {
   fill: #00a693;
@@ -535,10 +534,6 @@
 .menu-sites-bouton:hover .menu-sites-point--pharma,
 .menu-sites-bouton[aria-expanded='true'] .menu-sites-point--pharma {
   fill: #de6907;
-}
-.menu-sites-bouton:hover .menu-sites-point--praxis,
-.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--praxis {
-  fill: #ce2a81;
 }
 .menu-sites-bouton:hover .menu-sites-point--chambre,
 .menu-sites-bouton[aria-expanded='true'] .menu-sites-point--chambre {
