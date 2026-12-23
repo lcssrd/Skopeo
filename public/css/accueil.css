@@ -521,8 +521,9 @@
     fill 0.3s ease,
     transform 0.45s var(--ease-back);
 }
-/* Couleur de chaque site, la même dans le menu des 4 sites (06/12) : Eidos sarcelle,
-   Skopéo bleu, Pharmaco orange oklch(0.65 0.17 50), Praxis framboise */
+/* Couleur de chaque site, la même dans tous les menus (06/12) : Eidos sarcelle, Skopéo bleu,
+   Pharmaco orange oklch(0.65 0.17 50), Praxis framboise ; au centre, La chambre des erreurs
+   bleu nuit (23/12) */
 .menu-sites-bouton:hover .menu-sites-point--eidos,
 .menu-sites-bouton[aria-expanded='true'] .menu-sites-point--eidos {
   fill: #00a693;
@@ -538,6 +539,10 @@
 .menu-sites-bouton:hover .menu-sites-point--praxis,
 .menu-sites-bouton[aria-expanded='true'] .menu-sites-point--praxis {
   fill: #ce2a81;
+}
+.menu-sites-bouton:hover .menu-sites-point--chambre,
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--chambre {
+  fill: #223b6c;
 }
 .menu-sites-bouton[aria-expanded='true'] .menu-sites-points {
   transform: rotate(45deg);
@@ -640,6 +645,10 @@
   --c: #de6907;
   --c-doux: rgba(222, 105, 7, 0.14);
 }
+.pastille-site--chambre {
+  --c: #223b6c;
+  --c-doux: rgba(34, 59, 108, 0.12);
+}
 .pastille-site__icone {
   width: 40px;
   height: 40px;
@@ -719,6 +728,9 @@
 }
 .menu-sites-element:nth-child(3) {
   --d: 0.16s;
+}
+.menu-sites-element:nth-child(4) {
+  --d: 0.22s;
 }
 
 /* ——— Lien « Tutoriel » ———
