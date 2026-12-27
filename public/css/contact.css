@@ -1,5 +1,5 @@
 /* ——— « Contacter le créateur » : bouton et menu, même dessin que sur Zétéo ———
-   Panneau et pastilles : ceux du menu des sites (accueil.css). */
+   Panneau et pastilles : ceux du menu des sites (barre.css). */
 .contacter {
   display: inline-flex;
   align-items: center;
@@ -35,31 +35,19 @@
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
-/* Très petits téléphones : l'icône seule (le nom du bouton reste lu par les lecteurs d'écran) */
-@media (max-width: 359px) {
-  .contacter {
-    width: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-  .contacter span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+/* Le bouton est en bas de la page : le panneau s'ouvre vers le haut */
+.menu-contact {
+  position: relative;
+  flex: none;
 }
-
 .menu-contact .menu-sites-panneau {
-  transform-origin: calc(100% - 113px) -8px;
+  top: auto;
+  bottom: calc(100% + 12px);
+  z-index: 40;
+  transform-origin: calc(100% - 113px) calc(100% + 8px);
 }
-/* Téléphones : le panneau s'aligne sur le menu des sites, pour ne pas sortir de l'écran */
-@media (max-width: 479px) {
-  .menu-contact .menu-sites-panneau {
-    right: -62px;
-    transform-origin: calc(100% - 169px) -8px;
-  }
+.menu-contact [aria-expanded='false'] + .menu-sites-panneau {
+  transform: translateY(10px) scale(0.86);
 }
 .menu-contact .pastille-site--linkedin {
   --c: #0a66c2;
@@ -72,22 +60,58 @@
   }
 }
 
-/* À gauche du menu des sites, à la même hauteur */
-.home > .menu-contact {
-  position: absolute;
-  top: max(16px, env(safe-area-inset-top));
-  right: calc(max(clamp(16px, 3vw, 24px), (100% - 1240px) / 2, env(safe-area-inset-right)) + 56px);
-  z-index: 40;
-}
-@media (max-width: 639px) {
-  .home > .menu-contact {
-    top: max(12px, env(safe-area-inset-top));
+/* Très petits téléphones : « Envoyer un e-mail » reste sur une ligne */
+@media (max-width: 339px) {
+  .menu-contact .pastille-site {
+    gap: 8px;
+    padding-right: 8px;
+  }
+  .menu-contact .pastille-site__nom {
+    font-size: 17px;
+    white-space: nowrap;
   }
 }
 
-/* Téléphone et tablette debout : le titre descend sous la rangée de boutons, qui le recouvrirait */
-@media (max-width: 599px), (max-width: 859px) and (orientation: portrait) {
-  .home {
-    padding-top: calc(max(12px, env(safe-area-inset-top)) + 64px);
+/* ——— Pied de page ———
+   Même composition que celui d'Eidos-Simul et de Zétéo : auteur à gauche, contact à droite. */
+.pied {
+  padding: 24px var(--page-margin);
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--control-hover);
+  background: #f7fafc;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.pied__large {
+  max-width: calc(var(--page-width) - 2 * var(--page-margin));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+.pied p {
+  margin: 0;
+}
+.pied__texte p + p {
+  margin-top: 4px;
+}
+.pied .pied__auteur {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+/* Téléphones : tout est centré, le panneau aussi */
+@media (max-width: 639px) {
+  .pied__large {
+    flex-direction: column;
+    text-align: center;
+  }
+  .menu-contact .menu-sites-panneau {
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+    transform-origin: 50% calc(100% + 8px);
   }
 }

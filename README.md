@@ -37,7 +37,7 @@ Parkinsans pour les titres, Inter pour le texte (`public/fonts/`).
 
 Les deux écrans sont reliés par un **code de synchronisation à 4 chiffres**.
 
-Un **tutoriel** illustré (`/tutoriel`, lien en haut à gauche de l'accueil) explique la prise en
+Un **tutoriel** illustré (`/tutoriel`, lien dans la barre du haut) explique la prise en
 main étape par étape, captures d'écran à l'appui.
 
 ## Démarrage rapide

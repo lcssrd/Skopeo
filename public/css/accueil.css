@@ -22,65 +22,16 @@
 .home-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(44px, min(8vw, 11vh), 92px);
-  line-height: 0.95;
+  font-size: var(--title-home);
+  line-height: 1.15;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--blue);
   text-wrap: balance;
 }
 .home-title--small {
-  font-size: clamp(40px, 6vw, 64px);
+  font-size: min(var(--title-page), 36px);
   text-align: center;
-}
-/* Signature « par Eidos-Simul.fr », calée sous la fin du titre comme un logo. */
-.home-brand {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-.home-by {
-  /* Assez bas pour laisser passer la jambe du « p » de Skopéo. */
-  margin: clamp(10px, 2.2vh, 20px) 0.15em 0 0;
-  /* Texte en ligne (pas de flex) : les deux mots partagent la même ligne
-     de base. « par » en Inter fin et gris, le nom en Parkinsans
-     (seule graisse disponible : 600), à hauteur d'x équivalente. */
-  margin-bottom: clamp(8px, 1.6vh, 16px);
-  font-size: clamp(15px, min(1.8vw, 2.6vh), 19px);
-  line-height: 1;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-/* Petit trait d'amorce, centré sur la hauteur d'x (vertical-align: middle). */
-.home-by::before {
-  content: '';
-  display: inline-block;
-  width: 2em;
-  height: 1.5px;
-  margin-right: 0.6em;
-  vertical-align: middle;
-  border-radius: 2px;
-  background: linear-gradient(90deg, rgba(182, 189, 255, 0), var(--blue-soft));
-}
-.home-by__par {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 0.92em;
-  font-weight: 400;
-}
-.home-by__name {
-  font-family: var(--font-display);
-  font-weight: 600;
-  color: var(--ink);
-}
-.home-by__tld {
-  color: var(--blue);
-}
-.home-subtitle {
-  margin: 0;
-  font-size: clamp(16px, min(2.2vw, 3.2vh), 24px);
-  line-height: 1.2;
-  font-weight: 400;
-  color: var(--text-muted);
 }
 
 /* Code de synchronisation */
@@ -174,7 +125,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(16px, 2.6vw, 36px);
   width: 100%;
-  max-width: 1240px;
+  max-width: calc(var(--page-width) - 2 * var(--page-margin));
 }
 @media (min-width: 560px) {
   .roles {
@@ -429,7 +380,7 @@
 }
 .role-name {
   font-family: var(--font-display);
-  font-size: clamp(30px, min(9.5cqw, 6.4vh), 48px);
+  font-size: clamp(22px, min(max(9.5cqw, min(30px, 11.5cqw)), 6.4vh), 48px);
   line-height: 0.9;
   font-weight: 600;
 }
@@ -460,337 +411,33 @@
   justify-content: center;
   flex: none;
 }
-
-/* ——— Menu « Aussi sur Eidos-Simul » ———
-   Même dessin et mêmes mouvements que sur Eidos-Simul et Pharmaco. L'état ouvert
-   découle de aria-expanded (public/js/menu-sites.js ne change que cet attribut). */
-/* Comme sur Pharmaco : collé en haut, son bord droit aligné sur celui des cartes
-   (rangée de 1240 px au plus, centrée dans la marge de .home). */
-.home {
-  position: relative;
-}
-.menu-sites {
-  position: absolute;
-  top: max(16px, env(safe-area-inset-top));
-  right: max(clamp(16px, 3vw, 24px), calc((100% - 1240px) / 2), env(safe-area-inset-right));
-  z-index: 50;
-}
-@media (max-width: 639px) {
-  .menu-sites {
-    top: max(12px, env(safe-area-inset-top));
+/* Carte étroite (tablette debout) : « Dinamap » ne touche pas sa flèche. */
+@container (max-width: 240px) {
+  .role-go {
+    width: 52px;
+    height: 52px;
   }
 }
-/* Bouton : quatre pastilles aux couleurs des sites, qui pivotent en croix à l'ouverture. */
-.menu-sites-bouton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow-pill);
-  color: var(--placeholder);
-  cursor: pointer;
-  transition:
-    box-shadow 0.25s ease,
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.menu-sites-bouton:hover,
-.menu-sites-bouton[aria-expanded='true'] {
-  box-shadow: 0 0 36px rgba(0, 0, 0, 0.2);
-}
-.menu-sites-bouton:active {
-  transform: scale(0.92);
-}
-.menu-sites-bouton:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
-}
-.menu-sites-points {
-  transform-origin: 12px 12px;
-  transition: transform 0.5s var(--ease-back);
-}
-.menu-sites-point {
-  fill: currentColor;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    fill 0.3s ease,
-    transform 0.45s var(--ease-back);
-}
-/* Couleur de chaque site, la même dans tous les menus (06/12) : Eidos sarcelle, Skopéo bleu,
-   Pharmaco orange oklch(0.65 0.17 50), La chambre des erreurs bleu nuit (23/12) */
-.menu-sites-bouton:hover .menu-sites-point--eidos,
-.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--eidos {
-  fill: #00a693;
-}
-.menu-sites-bouton:hover .menu-sites-point--scope,
-.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--scope {
-  fill: var(--blue);
-}
-.menu-sites-bouton:hover .menu-sites-point--pharma,
-.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--pharma {
-  fill: #de6907;
-}
-.menu-sites-bouton:hover .menu-sites-point--chambre,
-.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--chambre {
-  fill: #223b6c;
-}
-.menu-sites-bouton[aria-expanded='true'] .menu-sites-points {
-  transform: rotate(45deg);
-}
-.menu-sites-bouton[aria-expanded='true'] .menu-sites-point {
-  transform: scale(1.18);
-}
 
-/* Panneau : carte blanche à filet fin et ombre étagée, qui jaillit du bouton. */
-.menu-sites-panneau {
-  position: absolute;
-  top: calc(100% + 12px);
-  right: -6px;
+/* La barre du haut et le pied de page encadrent l'accueil, qui remplit le reste de l'écran. */
+.accueil {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: max-content;
-  max-width: calc(100vw - 24px);
-  padding: 14px;
-  border-radius: 40px; /* pastille (26) + marge (14) : même espace dans les angles */
-  background: var(--surface);
-  box-shadow:
-    0 0 0 1px rgba(15, 23, 42, 0.06),
-    0 2px 4px rgba(15, 23, 42, 0.04),
-    0 12px 28px -6px rgba(15, 23, 42, 0.14),
-    0 32px 64px -20px rgba(15, 23, 42, 0.2);
-  transform-origin: calc(100% - 26px) -8px;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-10px) scale(0.86);
-  filter: blur(6px);
-  transition:
-    opacity 0.18s ease,
-    transform 0.22s cubic-bezier(0.4, 0, 1, 1),
-    filter 0.2s ease,
-    visibility 0s linear 0.22s;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
-[aria-expanded='true'] + .menu-sites-panneau {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
-  filter: blur(0);
-  transition:
-    opacity 0.25s ease,
-    transform 0.55s var(--ease-back),
-    filter 0.35s ease,
-    visibility 0s;
+.accueil .home {
+  flex: 1 0 auto;
+  min-height: 0;
+  /* Le titre est à la même hauteur que sur les autres sites, et non centré dans l'écran. */
+  justify-content: flex-start;
+  padding: var(--title-top) var(--page-margin) clamp(20px, 4vh, 48px);
+  gap: clamp(10px, 2.4vh, 40px);
 }
-.menu-sites-titre {
-  margin: 0 0 2px;
-  padding: 0 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-.menu-sites-titre::before {
-  content: '';
-  width: 24px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, rgba(182, 189, 255, 0), var(--blue-soft));
-}
-
-/* Pastille d'un site. --c : couleur du site */
-.pastille-site {
-  --c: var(--blue);
-  --c-doux: rgba(72, 91, 255, 0.12);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 6px 16px 6px 6px;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow-pill);
-  color: var(--ink);
-  text-decoration: none;
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
-.pastille-site:hover {
-  color: var(--ink);
-  box-shadow: 0 0 36px rgba(0, 0, 0, 0.2);
-}
-.pastille-site:focus-visible {
-  outline: 3px solid var(--c);
-  outline-offset: 3px;
-}
-.pastille-site--eidos {
-  --c: #00a693;
-  --c-doux: rgba(0, 166, 147, 0.14);
-}
-.pastille-site--pharma {
-  --c: #de6907;
-  --c-doux: rgba(222, 105, 7, 0.14);
-}
-.pastille-site--chambre {
-  --c: #223b6c;
-  --c-doux: rgba(34, 59, 108, 0.12);
-}
-.pastille-site__icone {
-  width: 40px;
-  height: 40px;
-  flex: none;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--c-doux);
-  color: var(--c);
-}
-.pastille-site__texte {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  line-height: 1.1;
-  text-align: left;
-}
-.pastille-site__nom {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 600;
-}
-.pastille-site__sous-titre {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-.pastille-site__aller {
-  margin-left: auto;
-  padding-left: 4px;
-  flex: none;
-  color: var(--placeholder);
-  transition:
-    transform 0.25s var(--ease-out),
-    color 0.2s ease;
-}
-.pastille-site:hover .pastille-site__aller {
-  color: var(--c);
-  transform: translate(2px, -2px);
-}
-
-/* Entrée en cascade des éléments du panneau */
-.menu-sites-panneau .menu-sites-element {
-  opacity: 0;
-  transform: translateX(18px) scale(0.96);
-  transition:
-    opacity 0.15s ease,
-    transform 0.2s ease;
-}
-.menu-sites-panneau .pastille-site__icone {
-  transform: scale(0.4) rotate(-30deg);
-  transition: transform 0.2s ease;
-}
-[aria-expanded='true'] + .menu-sites-panneau .menu-sites-element {
-  opacity: 1;
-  transform: translateX(0) scale(1);
-  transition:
-    opacity 0.3s ease var(--d, 0s),
-    transform 0.6s var(--ease-back) var(--d, 0s);
-}
-[aria-expanded='true'] + .menu-sites-panneau .menu-sites-element:hover {
-  transform: translateY(-3px);
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
-[aria-expanded='true'] + .menu-sites-panneau .pastille-site__icone {
-  transform: scale(1) rotate(0deg);
-  transition: transform 0.55s var(--ease-back) calc(var(--d, 0s) + 0.08s);
-}
-.menu-sites-element:nth-child(1) {
-  --d: 0.04s;
-}
-.menu-sites-element:nth-child(2) {
-  --d: 0.1s;
-}
-.menu-sites-element:nth-child(3) {
-  --d: 0.16s;
-}
-.menu-sites-element:nth-child(4) {
-  --d: 0.22s;
-}
-
-/* ——— Lien « Tutoriel » ———
-   En haut à gauche, en miroir du menu des sites : son bord gauche aligné sur celui des
-   cartes. Sur téléphone, l'icône seule (le texte reste lu par les lecteurs d'écran). */
-.home-tuto {
-  position: absolute;
-  top: max(16px, env(safe-area-inset-top));
-  left: max(clamp(16px, 3vw, 24px), calc((100% - 1240px) / 2), env(safe-area-inset-left));
-  z-index: 50;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 18px 0 13px;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--shadow-pill);
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--ink);
-  text-decoration: none;
-  transition:
-    box-shadow 0.25s ease,
-    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.home-tuto svg {
-  color: var(--blue);
-  transition: transform 0.45s var(--ease-back);
-}
-.home-tuto:hover {
-  color: var(--ink);
-  box-shadow: 0 0 36px rgba(0, 0, 0, 0.2);
-}
-.home-tuto:hover svg {
-  transform: rotate(-8deg) scale(1.12);
-}
-.home-tuto:active {
-  transform: scale(0.94);
-}
-.home-tuto:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
-}
-/* Le mot « Tutoriel » devient le titre de la page à l'ouverture. */
-@media (min-width: 640px) {
-  .home-tuto__text {
+/* Le mot « Tutoriel » de la barre devient le titre de la page à l'ouverture. */
+@media (min-width: 560px) {
+  .accueil .barre__lien--tuto span {
     view-transition-name: tuto-title;
-  }
-}
-@media (max-width: 639px) {
-  .home-tuto {
-    top: max(12px, env(safe-area-inset-top));
-    width: 44px;
-    padding: 0;
-    justify-content: center;
-  }
-  .home-tuto__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
   }
 }
 
@@ -827,39 +474,21 @@
    fois finie, l'animation ne retient rien et le survol des cartes reste libre. */
 @media (prefers-reduced-motion: no-preference) {
   .entree .home-title,
-  .entree .home-by,
-  .entree .home-subtitle,
   .entree .sync,
   .entree .role-card {
     animation: home-monte 0.8s var(--ease-out) var(--entree-d, 0s) backwards;
   }
-  .entree .home-by {
-    --entree-d: 0.08s;
-  }
-  .entree .home-subtitle {
-    --entree-d: 0.16s;
-  }
   .entree .sync {
-    --entree-d: 0.24s;
+    --entree-d: 0.12s;
   }
   .entree #go-pilot {
-    --entree-d: 0.32s;
+    --entree-d: 0.2s;
   }
   .entree #go-scope {
-    --entree-d: 0.4s;
+    --entree-d: 0.28s;
   }
   .entree #go-dinamap {
-    --entree-d: 0.48s;
-  }
-  /* Le trait de la signature se dessine vers « par », comme sur Pharmaco. */
-  .entree .home-by::before {
-    transform-origin: right center;
-    animation: home-trait 0.7s var(--ease-out) 0.45s backwards;
-  }
-  .entree .menu-sites-bouton,
-  .entree .contacter,
-  .entree .home-tuto {
-    animation: home-fondu 0.6s ease 0.55s backwards;
+    --entree-d: 0.36s;
   }
 
   /* Pilote : chaque curseur glisse de zéro jusqu'à sa valeur. */
@@ -905,10 +534,7 @@
 @media (prefers-reduced-motion: reduce) {
   .entree .home-head,
   .entree .sync,
-  .entree .roles,
-  .entree .menu-sites-bouton,
-  .entree .contacter,
-  .entree .home-tuto {
+  .entree .roles {
     animation: home-fondu 0.4s ease var(--entree-d, 0s) backwards;
   }
   .entree .sync {
@@ -928,11 +554,6 @@
 @keyframes home-fondu {
   from {
     opacity: 0;
-  }
-}
-@keyframes home-trait {
-  from {
-    transform: scaleX(0);
   }
 }
 @keyframes home-jauge {
@@ -973,24 +594,8 @@
     display: none;
   }
   .role-card,
-  .role-card:hover,
-  .home-tuto,
-  .home-tuto svg {
+  .role-card:hover {
     transition: none;
     transform: none;
-  }
-  /* Menu des sites : simple fondu, sans déplacement ni rebond */
-  .menu-sites-panneau,
-  .menu-sites-element,
-  .menu-sites-points,
-  .menu-sites-point,
-  .pastille-site,
-  .pastille-site__icone,
-  .pastille-site__aller {
-    transition:
-      opacity 0.15s ease,
-      visibility 0s !important;
-    transform: none !important;
-    filter: none !important;
   }
 }

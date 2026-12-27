@@ -1,0 +1,411 @@
+/* ——— Barre du haut (accueil et tutoriel) ———
+   Même composition que celle d'Eidos-Simul : logo, nom et sous-titre à gauche ; liens et menu
+   des sites à droite. Largeur : --bar-width (base.css). */
+/* Barre de défilement toujours présente : le logo tombe au même endroit sur tous les sites. */
+html:has(.barre) {
+  overflow-y: scroll;
+  scroll-padding-top: 76px;
+}
+/* Fond blanc derrière la barre translucide, là où la page n'en a pas. */
+body:has(.barre) {
+  background: var(--surface);
+}
+.barre {
+  position: sticky;
+  z-index: 45;
+  top: 0;
+  border-bottom: 1px solid var(--control-hover);
+  background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.barre__large {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  max-width: var(--bar-width);
+  margin: 0 auto;
+  padding: 8px var(--page-margin);
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+.marque-site {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.marque-site:hover {
+  color: var(--ink);
+}
+.marque-site__logo {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  transition: transform 0.25s var(--ease-out);
+}
+.marque-site:hover .marque-site__logo {
+  transform: scale(1.05);
+}
+.marque-site__texte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.marque-site__nom {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.marque-site__sous {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--blue);
+  white-space: nowrap;
+}
+.barre__liens {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 24px);
+  margin-left: auto;
+}
+.barre__lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+.barre__lien svg {
+  display: none;
+}
+.barre__lien:hover,
+.barre__lien[aria-current='page'] {
+  color: var(--blue);
+}
+.barre__lien[aria-current='page'] {
+  font-weight: 600;
+}
+.marque-site:focus-visible,
+.barre__lien:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+/* Téléphones : le logo ramène à l'accueil, le tutoriel garde son icône (son nom reste lu par
+   les lecteurs d'écran). */
+@media (max-width: 559px) {
+  .barre__large {
+    gap: 8px;
+  }
+  .barre__lien--accueil {
+    display: none;
+  }
+  .barre__lien--tuto {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .barre__lien--tuto svg {
+    display: block;
+    color: var(--blue);
+  }
+  .barre__lien--tuto span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 359px) {
+  .marque-site__sous {
+    display: none;
+  }
+}
+
+/* ——— Menu « Aussi sur Eidos-Simul » ———
+   Même dessin et mêmes mouvements que sur Eidos-Simul et Pharmaco. L'état ouvert
+   découle de aria-expanded (public/js/menu-sites.js ne change que cet attribut). */
+.menu-sites {
+  position: relative;
+}
+/* Bouton : quatre pastilles aux couleurs des sites, qui pivotent en croix à l'ouverture. */
+.menu-sites-bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pill);
+  color: var(--placeholder);
+  cursor: pointer;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.menu-sites-bouton:hover,
+.menu-sites-bouton[aria-expanded='true'] {
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.2);
+}
+.menu-sites-bouton:active {
+  transform: scale(0.92);
+}
+.menu-sites-bouton:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.menu-sites-points {
+  transform-origin: 12px 12px;
+  transition: transform 0.5s var(--ease-back);
+}
+.menu-sites-point {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 0.3s ease,
+    transform 0.45s var(--ease-back);
+}
+/* Couleur de chaque site, la même dans tous les menus (06/12) : Eidos sarcelle, Skopéo bleu,
+   Pharmaco orange oklch(0.65 0.17 50), La chambre des erreurs bleu nuit (23/12) */
+.menu-sites-bouton:hover .menu-sites-point--eidos,
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--eidos {
+  fill: #00a693;
+}
+.menu-sites-bouton:hover .menu-sites-point--scope,
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--scope {
+  fill: var(--blue);
+}
+.menu-sites-bouton:hover .menu-sites-point--pharma,
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--pharma {
+  fill: #de6907;
+}
+.menu-sites-bouton:hover .menu-sites-point--chambre,
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point--chambre {
+  fill: #223b6c;
+}
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-points {
+  transform: rotate(45deg);
+}
+.menu-sites-bouton[aria-expanded='true'] .menu-sites-point {
+  transform: scale(1.18);
+}
+
+/* Panneau : carte blanche à filet fin et ombre étagée, qui jaillit du bouton. */
+.menu-sites-panneau {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 14px;
+  border-radius: 40px; /* pastille (26) + marge (14) : même espace dans les angles */
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    0 2px 4px rgba(15, 23, 42, 0.04),
+    0 12px 28px -6px rgba(15, 23, 42, 0.14),
+    0 32px 64px -20px rgba(15, 23, 42, 0.2);
+  transform-origin: calc(100% - 26px) -8px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-10px) scale(0.86);
+  filter: blur(6px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.4, 0, 1, 1),
+    filter 0.2s ease,
+    visibility 0s linear 0.22s;
+}
+[aria-expanded='true'] + .menu-sites-panneau {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  transition:
+    opacity 0.25s ease,
+    transform 0.55s var(--ease-back),
+    filter 0.35s ease,
+    visibility 0s;
+}
+.menu-sites-titre {
+  margin: 0 0 2px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.menu-sites-titre::before {
+  content: '';
+  width: 24px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(182, 189, 255, 0), var(--blue-soft));
+}
+
+/* Pastille d'un site. --c : couleur du site */
+.pastille-site {
+  --c: var(--blue);
+  --c-doux: rgba(72, 91, 255, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 16px 6px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pill);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.pastille-site:hover {
+  color: var(--ink);
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.2);
+}
+.pastille-site:focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: 3px;
+}
+.pastille-site--eidos {
+  --c: #00a693;
+  --c-doux: rgba(0, 166, 147, 0.14);
+}
+.pastille-site--pharma {
+  --c: #de6907;
+  --c-doux: rgba(222, 105, 7, 0.14);
+}
+.pastille-site--chambre {
+  --c: #223b6c;
+  --c-doux: rgba(34, 59, 108, 0.12);
+}
+.pastille-site__icone {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-doux);
+  color: var(--c);
+}
+.pastille-site__texte {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.1;
+  text-align: left;
+}
+.pastille-site__nom {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+.pastille-site__sous-titre {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.pastille-site__aller {
+  margin-left: auto;
+  padding-left: 4px;
+  flex: none;
+  color: var(--placeholder);
+  transition:
+    transform 0.25s var(--ease-out),
+    color 0.2s ease;
+}
+.pastille-site:hover .pastille-site__aller {
+  color: var(--c);
+  transform: translate(2px, -2px);
+}
+
+/* Entrée en cascade des éléments du panneau */
+.menu-sites-panneau .menu-sites-element {
+  opacity: 0;
+  transform: translateX(18px) scale(0.96);
+  transition:
+    opacity 0.15s ease,
+    transform 0.2s ease;
+}
+.menu-sites-panneau .pastille-site__icone {
+  transform: scale(0.4) rotate(-30deg);
+  transition: transform 0.2s ease;
+}
+[aria-expanded='true'] + .menu-sites-panneau .menu-sites-element {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  transition:
+    opacity 0.3s ease var(--d, 0s),
+    transform 0.6s var(--ease-back) var(--d, 0s);
+}
+[aria-expanded='true'] + .menu-sites-panneau .menu-sites-element:hover {
+  transform: translateY(-3px);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+[aria-expanded='true'] + .menu-sites-panneau .pastille-site__icone {
+  transform: scale(1) rotate(0deg);
+  transition: transform 0.55s var(--ease-back) calc(var(--d, 0s) + 0.08s);
+}
+.menu-sites-element:nth-child(1) {
+  --d: 0.04s;
+}
+.menu-sites-element:nth-child(2) {
+  --d: 0.1s;
+}
+.menu-sites-element:nth-child(3) {
+  --d: 0.16s;
+}
+.menu-sites-element:nth-child(4) {
+  --d: 0.22s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marque-site__logo {
+    transition: none;
+  }
+  /* Menu des sites : simple fondu, sans déplacement ni rebond */
+  .menu-sites-panneau,
+  .menu-sites-element,
+  .menu-sites-points,
+  .menu-sites-point,
+  .pastille-site,
+  .pastille-site__icone,
+  .pastille-site__aller {
+    transition:
+      opacity 0.15s ease,
+      visibility 0s !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}

@@ -1,9 +1,9 @@
 /**
- * Menus de l'accueil, « Aussi sur Eidos-Simul » et « Contacter le créateur », comme sur les autres sites :
+ * Menus de la barre et du pied de page, « Aussi sur Eidos-Simul » et « Contacter le créateur », comme sur les autres sites :
  * le bouton ouvre et ferme le panneau ; un clic en dehors, la touche Échap ou le focus qui
- * quitte le menu le referment. L'apparence découle de aria-expanded (voir accueil.css).
+ * quitte le menu le referment. L'apparence découle de aria-expanded (voir barre.css).
  */
-export function initMenuSites(menu) {
+function initMenuSites(menu) {
   const button = menu.querySelector('[aria-controls]');
   if (!button) return;
 
@@ -30,3 +30,5 @@ export function initMenuSites(menu) {
     if (next && !menu.contains(next)) setOpen(false);
   });
 }
+
+document.querySelectorAll('[data-menu-sites]').forEach(initMenuSites);

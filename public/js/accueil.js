@@ -2,10 +2,7 @@
 import { isValidCode } from './shared/vitals.js';
 import { storage } from './lib/storage.js';
 import { byId } from './lib/ui.js';
-import { initMenuSites } from './menu-sites.js';
-
-// Menu des sites et menu « Contacter le créateur »
-document.querySelectorAll('[data-menu-sites]').forEach(initMenuSites);
+import './menu-sites.js';
 
 const input = byId('sync-code');
 const ok = byId('sync-ok');

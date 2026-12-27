@@ -80,6 +80,49 @@
   --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* ——— Gabarit des pages ———
+   Taille des titres, largeur des pages et de la barre, espace au-dessus du titre : ceux
+   d'Eidos-Simul, les mêmes sur Zétéo et Pharmaco. */
+:root {
+  --title-home: 30px;
+  --title-page: 30px;
+  --page-width: 1280px;
+  --bar-width: 100%;
+  --page-margin: 24px;
+  --title-top: 64px;
+}
+@media (min-width: 640px) {
+  :root {
+    --title-page: 36px;
+    --bar-width: 640px;
+    --title-top: 96px;
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --title-home: 36px;
+    --bar-width: 768px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --title-home: 48px;
+    --title-page: 48px;
+    --bar-width: 1024px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --title-home: 60px;
+    --bar-width: 1280px;
+  }
+}
+@media (min-width: 1536px) {
+  :root {
+    --bar-width: 1536px;
+  }
+}
+
 /* ——— Bases ——— */
 *,
 *::before,

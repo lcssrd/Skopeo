@@ -3,13 +3,12 @@
    l'autre sur tablette debout et téléphone). Les pastilles numérotées de la légende
    reprennent celles posées sur les captures (scripts/captures-tutoriel.js). */
 .tuto {
-  padding: clamp(12px, 3vh, 32px) clamp(16px, 3vw, 40px) clamp(32px, 6vh, 64px);
-  padding-top: max(clamp(12px, 3vh, 32px), env(safe-area-inset-top));
+  padding: var(--title-top) var(--page-margin) clamp(32px, 6vh, 64px);
   padding-bottom: max(clamp(32px, 6vh, 64px), env(safe-area-inset-bottom));
 }
 .tuto-inner {
   width: 100%;
-  max-width: 1240px;
+  max-width: calc(var(--page-width) - 2 * var(--page-margin));
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -22,14 +21,18 @@
   align-items: center;
   gap: 20px;
 }
+/* La rangée garde la hauteur du titre, qui reste aligné sur les autres pages. */
+.tuto-top .back-btn {
+  margin-block: -12px;
+}
 .tuto-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(36px, min(7vh, 8vw), 59px);
-  line-height: 0.9;
+  font-size: var(--title-page);
+  line-height: 1.15;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  /* Le lien « Tutoriel » de l'accueil devient le titre de la page. */
+  letter-spacing: -0.025em;
+  /* Le lien « Tutoriel » de la barre devient le titre de la page. */
   view-transition-name: tuto-title;
 }
 .tuto-head {
@@ -325,6 +328,7 @@
   .page-light {
     background: none;
   }
+  .barre,
   .tuto-top .back-btn,
   .tuto-nav,
   .tuto-end {
