@@ -33,6 +33,55 @@
   font-size: min(var(--title-page), 36px);
   text-align: center;
 }
+/* « par Eidos-Simul.fr » calé sous la fin du titre, comme sur Pharmaco et Zétéo.
+   Sur téléphone, la coupure choisie donne au titre sa largeur juste. */
+.home-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.home-brand .home-title {
+  white-space: nowrap;
+}
+@media (min-width: 480px) {
+  .home-title__br {
+    display: none;
+  }
+}
+.home-by {
+  margin: 16px 0.15em 0 0;
+  font-size: clamp(15.2px, 1.8vw, 18.4px);
+  line-height: 1;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+@media (min-width: 640px) {
+  .home-by {
+    margin-top: min(20px, 2.4vh);
+  }
+}
+/* Petit trait d'amorce, centré sur la hauteur d'x (vertical-align: middle). */
+.home-by::before {
+  content: '';
+  display: inline-block;
+  width: 2em;
+  height: 1.5px;
+  margin-right: 0.6em;
+  vertical-align: middle;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(182, 189, 255, 0), var(--blue-soft));
+}
+.home-by__par {
+  font-size: 0.92em;
+}
+.home-by__name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+}
+.home-by__tld {
+  color: var(--blue);
+}
 
 /* Code de synchronisation */
 .sync {
@@ -442,6 +491,11 @@
 }
 
 /* Tablette couchée peu haute : aperçus et liens plus compacts pour que tout tienne. */
+@media (min-width: 760px) and (max-height: 640px) {
+  .role-preview {
+    height: clamp(80px, 17vh, 250px);
+  }
+}
 @media (max-height: 560px) {
   .home {
     gap: 10px;
@@ -473,7 +527,7 @@
    afficheur comme l'appareil à la mise sous tension. Mode « backwards » partout : une
    fois finie, l'animation ne retient rien et le survol des cartes reste libre. */
 @media (prefers-reduced-motion: no-preference) {
-  .entree .home-title,
+  .entree .home-brand,
   .entree .sync,
   .entree .role-card {
     animation: home-monte 0.8s var(--ease-out) var(--entree-d, 0s) backwards;
@@ -489,6 +543,12 @@
   }
   .entree #go-dinamap {
     --entree-d: 0.36s;
+  }
+
+  /* Le trait de la signature se dessine vers « par », comme sur Pharmaco. */
+  .entree .home-by::before {
+    transform-origin: right center;
+    animation: home-trait 0.7s var(--ease-out) 0.45s backwards;
   }
 
   /* Pilote : chaque curseur glisse de zéro jusqu'à sa valeur. */
@@ -554,6 +614,11 @@
 @keyframes home-fondu {
   from {
     opacity: 0;
+  }
+}
+@keyframes home-trait {
+  from {
+    transform: scaleX(0);
   }
 }
 @keyframes home-jauge {
