@@ -3,9 +3,11 @@ import { isValidCode } from './shared/vitals.js';
 import { storage } from './lib/storage.js';
 import { byId } from './lib/ui.js';
 import { initMenuSites } from './menu-sites.js';
+import { initContact } from './contact.js';
 
 const menuSites = document.querySelector('[data-menu-sites]');
 if (menuSites) initMenuSites(menuSites);
+initContact(byId('contact'));
 
 const input = byId('sync-code');
 const ok = byId('sync-ok');
