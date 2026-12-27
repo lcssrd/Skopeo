@@ -54,6 +54,9 @@
   line-height: 1;
   color: var(--text-muted);
   white-space: nowrap;
+  /* Efface les points du fond derrière la signature : ils prolongeaient le trait. */
+  background: var(--surface);
+  box-shadow: 0 0 6px 6px var(--surface);
 }
 @media (min-width: 640px) {
   .home-by {
