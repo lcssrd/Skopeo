@@ -576,7 +576,7 @@
     filter 0.2s ease,
     visibility 0s linear 0.22s;
 }
-.menu-sites-bouton[aria-expanded='true'] + .menu-sites-panneau {
+[aria-expanded='true'] + .menu-sites-panneau {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -698,20 +698,20 @@
   transform: scale(0.4) rotate(-30deg);
   transition: transform 0.2s ease;
 }
-.menu-sites-bouton[aria-expanded='true'] + .menu-sites-panneau .menu-sites-element {
+[aria-expanded='true'] + .menu-sites-panneau .menu-sites-element {
   opacity: 1;
   transform: translateX(0) scale(1);
   transition:
     opacity 0.3s ease var(--d, 0s),
     transform 0.6s var(--ease-back) var(--d, 0s);
 }
-.menu-sites-bouton[aria-expanded='true'] + .menu-sites-panneau .menu-sites-element:hover {
+[aria-expanded='true'] + .menu-sites-panneau .menu-sites-element:hover {
   transform: translateY(-3px);
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease;
 }
-.menu-sites-bouton[aria-expanded='true'] + .menu-sites-panneau .pastille-site__icone {
+[aria-expanded='true'] + .menu-sites-panneau .pastille-site__icone {
   transform: scale(1) rotate(0deg);
   transition: transform 0.55s var(--ease-back) calc(var(--d, 0s) + 0.08s);
 }

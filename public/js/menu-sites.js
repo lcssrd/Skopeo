@@ -1,5 +1,5 @@
 /**
- * Menu « Aussi sur Eidos-Simul » (Eidos-Simul.fr, Pharmaco), comme sur les autres sites :
+ * Menus de l'accueil, « Aussi sur Eidos-Simul » et « Contacter le créateur », comme sur les autres sites :
  * le bouton ouvre et ferme le panneau ; un clic en dehors, la touche Échap ou le focus qui
  * quitte le menu le referment. L'apparence découle de aria-expanded (voir accueil.css).
  */
