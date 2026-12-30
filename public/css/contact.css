@@ -1,4 +1,4 @@
-/* ——— « Contacter le créateur » : bouton et menu, même dessin que sur Zétéo ———
+/* ——— « Contacter le créateur » : bouton et menu, même dessin que sur La chambre des erreurs ———
    Panneau et pastilles : ceux du menu des sites (barre.css). */
 .contacter {
   display: inline-flex;
@@ -73,7 +73,7 @@
 }
 
 /* ——— Pied de page ———
-   Même composition que celui d'Eidos-Simul et de Zétéo : auteur à gauche, contact à droite. */
+   Même composition que celui d'Eidos-Simul et de La chambre des erreurs : auteur à gauche, contact à droite. */
 .pied {
   padding: 24px var(--page-margin);
   padding-bottom: max(24px, env(safe-area-inset-bottom));

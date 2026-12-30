@@ -33,7 +33,7 @@
   font-size: min(var(--title-page), 36px);
   text-align: center;
 }
-/* « par Eidos-Simul.fr » calé sous la fin du titre, comme sur Pharmaco et Zétéo.
+/* « par Eidos-Simul.fr » calé sous la fin du titre, comme sur Pharmaco et La chambre des erreurs.
    Sur téléphone, la coupure choisie donne au titre sa largeur juste. */
 .home-brand {
   display: flex;
